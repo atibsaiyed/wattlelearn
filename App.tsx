@@ -51,7 +51,7 @@ const RooPrepShell: React.FC = () => {
     return (
       <View style={styles.splash}>
         <ActivityIndicator size="large" color={colors.teal} />
-        <Text style={styles.splashText}>Loading RooPrep…</Text>
+        <Text style={styles.splashText}>Loading WattleLearn…</Text>
       </View>
     );
   }

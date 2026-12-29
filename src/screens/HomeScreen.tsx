@@ -133,7 +133,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
             />
             <View>
               <Text style={[styles.brandName, isCompact && { fontSize: 19, lineHeight: 22 }]}>
-                RooPrep
+                WattleLearn
               </Text>
               <Text style={[styles.brandTag, isCompact && { fontSize: 10.5 }]}>
                 Free NAPLAN Quest

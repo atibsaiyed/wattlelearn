@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "RooPrep — Free NAPLAN Quest",
-    "slug": "rooprep-naplan",
+    "name": "WattleLearn — NAPLAN Quest",
+    "slug": "wattlelearn-naplan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "scheme": "rooprep",
+    "scheme": "wattlelearn",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -14,14 +14,14 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "au.rooprep.naplanlearning",
+      "bundleIdentifier": "au.wattlelearn.naplan",
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "au.rooprep.naplanlearning",
+      "package": "au.wattlelearn.naplan",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0D7A6E",
@@ -30,8 +30,8 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "name": "RooPrep — Free NAPLAN Learning App",
-      "shortName": "RooPrep",
+      "name": "WattleLearn — Free NAPLAN Learning App",
+      "shortName": "WattleLearn",
       "description": "Free, gamified, kid-safe NAPLAN practice app for Australian students in Years 3, 5, 7 and 9. Reading, Writing, Conventions of Language and Numeracy.",
       "themeColor": "#0D7A6E",
       "backgroundColor": "#FAF7F2",

@@ -1,11 +1,11 @@
-# RooPrep — Complete Launch, Design, Marketing & Distribution Kit
+# WattleLearn — Complete Launch, Design, Marketing & Distribution Kit
 
-Everything you need to take **RooPrep** from working codebase to **Apple App Store**, **Google Play Store**, and growing organically across Australia.
+Everything you need to take **WattleLearn** from working codebase to **Apple App Store**, **Google Play Store**, and growing organically across Australia.
 
 ---
 
 ## 1. Brand Identity & Design System
-- **App Name:** RooPrep — Free NAPLAN Quest
+- **App Name:** WattleLearn — Free NAPLAN Quest
 - **Tagline:** *Fun, free NAPLAN practice for Years 3, 5, 7 & 9*
 - **Mascot:** **Roo** (friendly young kangaroo with teal scarf & golden pencil — stored in `assets/roo-mascot.png` & `assets/icon.png`)
 - **Typography:**
@@ -22,7 +22,7 @@ Everything you need to take **RooPrep** from working codebase to **Apple App Sto
 ## 2. App Store & Google Play Store Listing (ASO Copy)
 
 ### Apple App Store
-- **App Name (max 30 chars):** `RooPrep: Free NAPLAN Practice`
+- **App Name (max 30 chars):** `WattleLearn: Free NAPLAN Practice`
 - **Subtitle (max 30 chars):** `Years 3, 5, 7 & 9 Quizzes`
 - **Promotional Text (170 chars):**
   > 100% free, zero ads, offline-ready! Gamified NAPLAN-style Reading, Writing, Language & Numeracy quests with adaptive difficulty, streaks & a Writing Studio.
@@ -35,9 +35,9 @@ Everything you need to take **RooPrep** from working codebase to **Apple App Sto
 - **Short Description (max 80 chars):**
   `Free, ad-free NAPLAN practice for Years 3, 5, 7 & 9. Quizzes, writing & streaks!`
 - **Full Description (ready to paste):**
-  > Get ready for NAPLAN the calm, fun, and confident way with **RooPrep** — a 100% free Australian learning app with **zero ads, zero sign-ups, and zero tracking**.
+  > Get ready for NAPLAN the calm, fun, and confident way with **WattleLearn** — a 100% free Australian learning app with **zero ads, zero sign-ups, and zero tracking**.
   >
-  > Designed specifically for **Years 3, 5, 7, and 9**, RooPrep mirrors the real NAPLAN structure and 4 official proficiency levels (*Exceeding*, *Strong*, *Developing*, and *Needs additional support*) using **100% original Australian English questions**.
+  > Designed specifically for **Years 3, 5, 7, and 9**, WattleLearn mirrors the real NAPLAN structure and 4 official proficiency levels (*Exceeding*, *Strong*, *Developing*, and *Needs additional support*) using **100% original Australian English questions**.
   >
   > **WHAT’S INSIDE**
   > • **Adaptive Quest Engine:** Questions automatically adjust between Foundation, Core, and Challenge tiers—just like tailored online testing!
@@ -48,7 +48,7 @@ Everything you need to take **RooPrep** from working codebase to **Apple App Sto
   > • **Gamified Motivation:** Earn XP, build daily streaks, hit your daily goal ring, unlock 12 badges, and clear tricky questions from your Mistake Review Deck.
   > • **Kid-Safe & Offline Ready:** Everything stays safely on your device behind a Parental Gate.
   >
-  > *Disclaimer: RooPrep is an independent free educational practice app and is not affiliated with or endorsed by ACARA or the official NAPLAN assessment program.*
+  > *Disclaimer: WattleLearn is an independent free educational practice app and is not affiliated with or endorsed by ACARA or the official NAPLAN assessment program.*
 
 ---
 
@@ -109,7 +109,7 @@ NAPLAN happens every **March** nationwide—meaning peak organic demand is **Jan
 - Share genuinely helpful free resources (e.g., *"5 common Year 5 spelling traps"*) in Australian Facebook parenting groups (by state: NSW, VIC, QLD, WA, SA, TAS, ACT, NT) and Reddit (`r/AustralianParents`, `r/AustralianTeachers`, `r/ausparents`), inviting feedback on a **100% free, ad-free app**.
 
 ### Channel 2: Short-Form Video (TikTok, Instagram Reels, YouTube Shorts)
-15–30 second hook format using screen recordings of RooPrep:
+15–30 second hook format using screen recordings of WattleLearn:
 - *"Can a Year 5 beat this NAPLAN question? Only 1 in 3 spot the error!"* (interactive `spot_error` screen!)
 - *"Year 7 Non-Calculator sprint — 3 questions in 20 seconds!"*
 - *"The sneaky 10-criterion NAPLAN Writing trick teachers love"* (show the 5/30/5 timer!)
@@ -119,7 +119,7 @@ NAPLAN happens every **March** nationwide—meaning peak organic demand is **Jan
 - Create a simple 1-page printable PDF flyer (*"Free NAPLAN Prep App for Parents — No Ads, No Sign-Up"*) with a QR code linking to both App Store & Play Store. Email local primary school P&C/P&F associations in late January / early February!
 
 ### Channel 4: Content SEO & Free Web Companion
-- Because RooPrep is built with Expo Web, you can host the **web version for free** on Netlify, Vercel, or Firebase Hosting (e.g. `rooprep.com.au` or `.web.app`) so parents searching *"free Year 5 NAPLAN practice test online"* can try it instantly—with a banner to install on iOS/Android!
+- Because WattleLearn is built with Expo Web, you can host the **web version for free** on Netlify, Vercel, or Firebase Hosting (e.g. `rooprep.com.au` or `.web.app`) so parents searching *"free Year 5 NAPLAN practice test online"* can try it instantly—with a banner to install on iOS/Android!
 
 ### Channel 5: Ethical Expansion Roadmap (Post-Launch)
 1. **Expand question bank to 400+ questions** (100 per year level, plus Fractions/Geometry SVG diagrams!).

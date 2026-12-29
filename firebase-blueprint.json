@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "LearnerProfile": {
+      "title": "Learner Profile & Progress",
+      "description": "Cloud-synced progress, XP, streak, daily goal, badges, and domain accuracy stats owned by a single signed-in Google account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning account",
+          "maxLength": 128
+        },
+        "year": {
+          "type": "integer",
+          "description": "Selected NAPLAN year level (3, 5, 7, or 9)"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Optional first name or nickname",
+          "maxLength": 40
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total experience points earned"
+        },
+        "dailyGoal": {
+          "type": "integer",
+          "description": "Daily question target"
+        },
+        "todayKey": {
+          "type": "string",
+          "description": "Local YYYY-MM-DD key for daily progress",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "todayCount": {
+          "type": "integer",
+          "description": "Questions answered today"
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Consecutive practice days"
+        },
+        "lastStreakDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD of last qualifying practice day",
+          "maxLength": 16
+        },
+        "domainStats": {
+          "type": "object",
+          "description": "Per-year, per-domain accuracy and weighted proficiency metrics"
+        },
+        "mistakeIds": {
+          "type": "array",
+          "description": "Question IDs queued for mistake review"
+        },
+        "masteredIds": {
+          "type": "array",
+          "description": "Question IDs answered correctly"
+        },
+        "earnedBadgeIds": {
+          "type": "array",
+          "description": "Unlocked badge identifiers"
+        },
+        "recentSessions": {
+          "type": "array",
+          "description": "Up to 20 most recent completed quiz sessions"
+        },
+        "mockCompletedCount": {
+          "type": "integer",
+          "description": "Number of timed mock simulations completed"
+        },
+        "perfectQuizCount": {
+          "type": "integer",
+          "description": "Number of 100% accuracy quizzes completed"
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Sound toggle"
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Haptics toggle"
+        },
+        "onboardingComplete": {
+          "type": "boolean",
+          "description": "Whether initial year selection onboarding is complete"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update",
+          "maxLength": 40
+        }
+      },
+      "required": ["ownerId", "year", "xp", "dailyGoal", "streak", "updatedAt"]
+    },
+    "WritingDraft": {
+      "title": "Writing Studio Draft",
+      "description": "A saved Narrative or Persuasive writing draft with planning notes and 10-criterion self-marking scores.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning account",
+          "maxLength": 128
+        },
+        "draftId": {
+          "type": "string",
+          "description": "Client-assigned deterministic draft identifier",
+          "maxLength": 120
+        },
+        "promptId": {
+          "type": "string",
+          "description": "Associated writing prompt ID",
+          "maxLength": 64
+        },
+        "year": {
+          "type": "integer",
+          "description": "Selected NAPLAN year level (3, 5, 7, or 9)"
+        },
+        "genre": {
+          "type": "string",
+          "description": "Narrative or Persuasive",
+          "maxLength": 20
+        },
+        "title": {
+          "type": "string",
+          "description": "Writing prompt title",
+          "maxLength": 160
+        },
+        "planText": {
+          "type": "string",
+          "description": "Planning scratchpad text",
+          "maxLength": 6000
+        },
+        "draftText": {
+          "type": "string",
+          "description": "Main written response",
+          "maxLength": 20000
+        },
+        "wordCount": {
+          "type": "integer",
+          "description": "Word count of draftText"
+        },
+        "selfScores": {
+          "type": "object",
+          "description": "Map of rubric criterion ID to integer self-score"
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Sum of selfScores"
+        },
+        "maxPossible": {
+          "type": "integer",
+          "description": "47 for Narrative, 48 for Persuasive"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last save",
+          "maxLength": 40
+        }
+      },
+      "required": ["ownerId", "draftId", "promptId", "year", "genre", "title", "wordCount", "totalScore", "maxPossible", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/learners/{userId}": {
+      "schema": "LearnerProfile",
+      "description": "Single owner-only cloud progress profile keyed by request.auth.uid"
+    },
+    "/writingDrafts/{docId}": {
+      "schema": "WritingDraft",
+      "description": "Flat owner-only collection of saved Writing Studio drafts filtered by ownerId == request.auth.uid"
+    }
+  }
+}

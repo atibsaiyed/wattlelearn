@@ -10,7 +10,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Info, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { Cloud, CloudOff, Info, LogOut, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { Linking } from 'react-native';
 import { useProgress } from '../store/storage';
 import { YEAR_LEVELS } from '../data/naplanMeta';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../theme/tokens';
@@ -22,11 +23,14 @@ const GOALS = [5, 10, 15, 20];
 export const ParentsScreen: React.FC = () => {
   const {
     state,
+    sync,
     setYear,
     setStudentName,
     setDailyGoal,
     toggleHaptics,
     resetAllProgress,
+    signIn,
+    signOut,
   } = useProgress();
   const [unlocked, setUnlocked] = useState(false);
   const [nameDraft, setNameDraft] = useState(state.studentName);
@@ -76,6 +80,69 @@ export const ParentsScreen: React.FC = () => {
           <ParentalGate onUnlocked={() => setUnlocked(true)} />
         ) : (
           <View style={styles.stack}>
+            {/* Optional Family Sign-In & Sync Across Devices */}
+            <View style={styles.card}>
+              <View style={styles.headRow}>
+                {sync.user ? (
+                  <Cloud size={20} color={colors.teal} />
+                ) : (
+                  <CloudOff size={20} color={colors.inkMuted} />
+                )}
+                <Text style={styles.cardTitle}>Family Account & Cloud Sync</Text>
+              </View>
+              {sync.user ? (
+                <>
+                  <Text style={styles.body}>
+                    Signed in as <Text style={{ fontFamily: fonts.bodyExtra }}>{sync.user.email ?? 'Google Account'}</Text>.
+                    {' '}Your XP, streaks, badges, and writing drafts back up automatically across devices.
+                  </Text>
+                  <Text style={[styles.body, { fontSize: 12.5, color: colors.tealDark, marginTop: 4, marginBottom: 12 }]}>
+                    {sync.syncing ? 'Syncing now…' : 'Up to date'}
+                  </Text>
+                  <TactileButton
+                    label="Sign Out"
+                    size="sm"
+                    bg={colors.bgElevated}
+                    lipColor={colors.borderStrong}
+                    textColor={colors.ink}
+                    icon={<LogOut size={15} color={colors.ink} />}
+                    onPress={() => void signOut()}
+                  />
+                </>
+              ) : (
+                <>
+                  <Text style={[styles.body, { marginBottom: 12 }]}>
+                    Optional: Sign in with a parent’s Google account to back up and sync progress across phone, tablet, and web. Guest play stays free forever.
+                  </Text>
+                  {sync.error ? (
+                    <Text style={[styles.body, { color: colors.errorDark, marginBottom: 10 }]}>
+                      {sync.error}
+                    </Text>
+                  ) : null}
+                  <TactileButton
+                    label={sync.syncing ? 'Signing in…' : 'Sign in with Google'}
+                    onPress={() => void signIn()}
+                    bg={colors.reading}
+                    lipColor={colors.readingDark}
+                    size="md"
+                  />
+                  {sync.needsExternalBrowser && Platform.OS === 'web' ? (
+                    <Pressable
+                      accessibilityRole="link"
+                      onPress={() => {
+                        void Linking.openURL(window.location.href);
+                      }}
+                      style={{ marginTop: 10 }}
+                    >
+                      <Text style={{ fontFamily: fonts.bodyExtra, fontSize: 13, color: colors.reading, textDecorationLine: 'underline' }}>
+                        Open in Browser to Sign In
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </>
+              )}
+            </View>
+
             {/* Learner Settings */}
             <View style={styles.card}>
               <Text style={styles.cardTitle}>Learner Profile</Text>
@@ -166,8 +233,8 @@ export const ParentsScreen: React.FC = () => {
               <Text style={styles.body}>
                 • 100% Free — no subscriptions, paywalls, or in-app purchases.{'\n'}
                 • Zero ads & zero third-party ad/tracking SDKs.{'\n'}
-                • No accounts required — all progress, XP, and writing drafts live solely on this device.{'\n'}
-                • Designed for Apple Kids Category & Google Play Families Policy readiness.
+                • Play as a guest with local-only storage, or optionally sign in with a parent’s Google account to back up and sync progress privately across devices.{'\n'}
+                • Designed with a Parental Gate for Apple Kids Category & Google Play Families readiness.
               </Text>
             </View>
 
@@ -181,7 +248,7 @@ export const ParentsScreen: React.FC = () => {
                 NAPLAN tests fundamental literacy and numeracy each March for Australian students in Years 3, 5, 7, and 9 across four domains: Writing, Reading, Conventions of Language, and Numeracy. Results are reported against 4 proficiency levels: Exceeding, Strong, Developing, and Needs additional support.
               </Text>
               <Text style={[styles.body, { marginTop: 8, color: colors.inkMuted }]}>
-                Disclaimer: RooPrep is an independent free practice app and is not affiliated with, sponsored, or endorsed by ACARA or the official NAPLAN program. All passages, prompts, and questions are 100% original.
+                Disclaimer: WattleLearn is an independent free practice app and is not affiliated with, sponsored, or endorsed by ACARA or the official NAPLAN program. All passages, prompts, and questions are 100% original.
               </Text>
             </View>
 

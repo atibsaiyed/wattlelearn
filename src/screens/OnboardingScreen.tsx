@@ -33,10 +33,10 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
           source={require('../../assets/roo-mascot.png')}
           style={styles.mascot}
           resizeMode="contain"
-          accessibilityLabel="RooPrep mascot waving hello"
+          accessibilityLabel="WattleLearn mascot waving hello"
         />
 
-        <Text style={styles.title}>Welcome to RooPrep!</Text>
+        <Text style={styles.title}>Welcome to WattleLearn!</Text>
         <Text style={styles.subtitle}>
           A free, friendly NAPLAN quest for Australian students — packed with stories, puzzles, spelling challenges, and maths adventures.
         </Text>

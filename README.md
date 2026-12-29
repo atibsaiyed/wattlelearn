@@ -1,4 +1,4 @@
-# RooPrep — Free NAPLAN Learning App
+# WattleLearn — Free NAPLAN Learning App
 
 A free, gamified, offline-first **Expo (React Native + TypeScript)** app designed for Australian students in **Years 3, 5, 7, and 9**, targeting the **Apple App Store**, **Google Play Store**, and **Web**.
 
@@ -30,4 +30,4 @@ npx expo export --platform web --output-dir dist
 See [`LAUNCH_KIT.md`](./LAUNCH_KIT.md) for App Store & Google Play ASO copy, screenshot storyboard, EAS Build commands, marketing playbook, and 30-day launch plan. See [`PRIVACY_POLICY.md`](./PRIVACY_POLICY.md) for the store-ready Privacy Policy.
 
 ---
-*Disclaimer: RooPrep is an independent educational app and is not affiliated with or endorsed by ACARA or the official NAPLAN program.*
+*Disclaimer: WattleLearn is an independent educational app and is not affiliated with or endorsed by ACARA or the official NAPLAN program.*
