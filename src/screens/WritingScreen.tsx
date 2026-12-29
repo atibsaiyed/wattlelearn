@@ -251,6 +251,8 @@ export const WritingScreen: React.FC = () => {
                 style={[styles.phaseTab, phase === p && styles.phaseTabActive]}
               >
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   style={[
                     styles.phaseTabText,
                     phase === p && styles.phaseTabTextActive,
@@ -421,7 +423,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: 48,
   },
   inner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH },
   pageTitle: {

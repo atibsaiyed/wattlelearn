@@ -520,23 +520,25 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
                 {currentQ.unitPrefix && (
                   <Text style={styles.unitText}>{currentQ.unitPrefix}</Text>
                 )}
-                <TextInput
-                  value={numericText}
-                  onChangeText={setNumericText}
-                  editable={!submitted}
-                  placeholder={currentQ.placeholder ?? 'Type your answer'}
-                  placeholderTextColor={colors.inkMuted}
-                  keyboardType="decimal-pad"
-                  onSubmitEditing={handleCheck}
-                  style={[
-                    styles.numericInput,
-                    submitted && {
-                      borderColor: isCorrect ? colors.success : colors.error,
-                      backgroundColor: isCorrect ? colors.successLight : colors.errorLight,
-                    },
-                  ]}
-                  accessibilityLabel="Answer input"
-                />
+                <View style={styles.numericInputWrap}>
+                  <TextInput
+                    value={numericText}
+                    onChangeText={setNumericText}
+                    editable={!submitted}
+                    placeholder={currentQ.placeholder ?? 'Type your answer'}
+                    placeholderTextColor={colors.inkMuted}
+                    keyboardType="decimal-pad"
+                    onSubmitEditing={handleCheck}
+                    style={[
+                      styles.numericInput,
+                      submitted && {
+                        borderColor: isCorrect ? colors.success : colors.error,
+                        backgroundColor: isCorrect ? colors.successLight : colors.errorLight,
+                      },
+                    ]}
+                    accessibilityLabel="Answer input"
+                  />
+                </View>
                 {currentQ.unitSuffix && (
                   <Text style={styles.unitText}>{currentQ.unitSuffix}</Text>
                 )}
@@ -624,7 +626,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
       >
         <View style={styles.passageModalWrap}>
           <View style={styles.passageModalHeader}>
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={styles.passageGenre}>{passage?.genre}</Text>
               <Text style={styles.passageModalTitle}>{passage?.title}</Text>
             </View>
@@ -801,7 +803,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radius.pill,
     backgroundColor: colors.teal,
-    marginLeft: 'auto',
   },
   calcBtnText: {
     fontFamily: fonts.bodyExtra,
@@ -816,7 +817,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: radius.pill,
     backgroundColor: colors.errorLight,
-    marginLeft: 'auto',
   },
   noCalcText: {
     fontFamily: fonts.bodyExtra,
@@ -1042,30 +1042,38 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.xl,
     alignItems: 'center',
+    overflow: 'hidden',
     ...shadows.card,
   },
   numericRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 10,
     width: '100%',
     maxWidth: 280,
+  },
+  numericInputWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   unitText: {
     fontFamily: fonts.displaySemi,
     fontSize: 22,
     color: colors.inkSoft,
+    flexShrink: 0,
   },
   numericInput: {
-    flex: 1,
+    width: '100%',
+    minWidth: 0,
     borderWidth: 2,
     borderColor: colors.borderStrong,
     borderRadius: radius.lg,
     backgroundColor: colors.bg,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 14,
     fontFamily: fonts.displaySemi,
-    fontSize: 24,
+    fontSize: 22,
     color: colors.ink,
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
@@ -1114,6 +1122,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 12,
     paddingHorizontal: spacing.lg,
     paddingVertical: 16,
     backgroundColor: colors.surface,
@@ -1124,7 +1133,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 20,
     color: colors.ink,
-    maxWidth: 290,
+    lineHeight: 25,
   },
   passageModalScroll: {
     padding: spacing.xl,

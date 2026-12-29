@@ -113,6 +113,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({ onStartQuiz }) =
 
               <View style={styles.btnRow}>
                 <Pressable
+                  accessibilityRole="button"
                   onPress={() =>
                     launch({
                       mode: 'quick',
@@ -126,7 +127,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({ onStartQuiz }) =
                     pressed && { opacity: 0.8 },
                   ]}
                 >
-                  <Text style={[styles.secondaryBtnText, { color: info.color }]}>
+                  <Text numberOfLines={1} style={[styles.secondaryBtnText, { color: info.color }]}>
                     Quick Warm-up
                   </Text>
                 </Pressable>
@@ -137,6 +138,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({ onStartQuiz }) =
                     fullWidth
                     bg={info.color}
                     lipColor={info.darkColor}
+                    style={{ height: 44 }}
                     onPress={() =>
                       launch({
                         mode: 'adaptive',
@@ -327,18 +329,21 @@ const styles = StyleSheet.create({
   },
   secondaryBtn: {
     flex: 1,
-    paddingVertical: 11,
+    height: 44,
+    paddingHorizontal: 10,
     borderRadius: radius.md,
     borderWidth: 2,
+    borderBottomWidth: 4,
     borderColor: colors.border,
+    borderBottomColor: colors.borderStrong,
     backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 3,
   },
   secondaryBtnText: {
     fontFamily: fonts.displaySemi,
     fontSize: 14,
+    textAlign: 'center',
   },
   shuffleCard: {
     flexDirection: 'row',

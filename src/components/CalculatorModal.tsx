@@ -175,10 +175,11 @@ export const CalculatorModal: React.FC<CalculatorModalProps> = ({ visible, onClo
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(28,36,38,0.45)',
+    backgroundColor: 'rgba(28,36,38,0.68)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
+    zIndex: 1000,
   },
   sheet: {
     width: '100%',
@@ -188,6 +189,8 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: colors.border,
+    zIndex: 1001,
+    elevation: 20,
     ...shadows.floating,
   },
   header: {

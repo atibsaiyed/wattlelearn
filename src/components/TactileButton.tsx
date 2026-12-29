@@ -116,6 +116,8 @@ export const TactileButton: React.FC<TactileButtonProps> = ({
       >
         {icon ? <View style={styles.iconWrap}>{icon}</View> : null}
         <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
           style={[
             styles.label,
             { color: effectiveText, fontSize },
@@ -151,5 +153,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: fonts.displaySemi,
     letterSpacing: 0.2,
+    textAlign: 'center',
+    flexShrink: 1,
   },
 });

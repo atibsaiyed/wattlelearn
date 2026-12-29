@@ -60,7 +60,10 @@ const RooPrepShell: React.FC = () => {
     return (
       <SafeAreaView style={styles.safeArea}>
         <OnboardingScreen
-          onComplete={(year, name) => completeOnboarding(year, name)}
+          onComplete={(year, name) => {
+            setActiveTab('home');
+            completeOnboarding(year, name);
+          }}
         />
       </SafeAreaView>
     );

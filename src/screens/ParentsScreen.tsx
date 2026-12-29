@@ -92,6 +92,7 @@ export const ParentsScreen: React.FC = () => {
                 <TactileButton
                   label="Save"
                   size="sm"
+                  style={{ height: 44 }}
                   onPress={() => setStudentName(nameDraft)}
                 />
               </View>
@@ -101,6 +102,8 @@ export const ParentsScreen: React.FC = () => {
                 {YEAR_LEVELS.map((y) => (
                   <Pressable
                     key={y}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: state.year === y }}
                     onPress={() => setYear(y)}
                     style={[styles.chip, state.year === y && styles.chipActive]}
                   >
@@ -123,6 +126,8 @@ export const ParentsScreen: React.FC = () => {
                 {GOALS.map((g) => (
                   <Pressable
                     key={g}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: state.dailyGoal === g }}
                     onPress={() => setDailyGoal(g)}
                     style={[styles.chip, state.dailyGoal === g && styles.chipActive]}
                   >
@@ -252,12 +257,13 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   input: {
     flex: 1,
+    minWidth: 0,
+    height: 44,
     borderWidth: 1.5,
     borderColor: colors.borderStrong,
     borderRadius: radius.md,
     backgroundColor: colors.bg,
     paddingHorizontal: 12,
-    paddingVertical: 10,
     fontFamily: fonts.bodySemi,
     fontSize: 15,
     color: colors.ink,

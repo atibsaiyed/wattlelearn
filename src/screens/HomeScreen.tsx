@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {
@@ -42,6 +43,8 @@ const DOMAIN_ICONS: Record<string, any> = {
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate }) => {
+  const { width } = useWindowDimensions();
+  const isCompact = width < 480;
   const { state, setYear } = useProgress();
   const lvl = getXpLevel(state.xp);
   const dailyPct = Math.min(1, state.todayCount / Math.max(1, state.dailyGoal));
@@ -91,24 +94,48 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
           <View style={styles.brandLockup}>
             <Image
               source={require('../../assets/roo-mascot.png')}
-              style={styles.avatar}
+              style={[styles.avatar, isCompact && { width: 38, height: 38, borderRadius: 19 }]}
               resizeMode="contain"
               accessibilityLabel="Roo mascot avatar"
             />
             <View>
-              <Text style={styles.brandName}>RooPrep</Text>
-              <Text style={styles.brandTag}>Free NAPLAN Quest</Text>
+              <Text style={[styles.brandName, isCompact && { fontSize: 19, lineHeight: 22 }]}>
+                RooPrep
+              </Text>
+              <Text style={[styles.brandTag, isCompact && { fontSize: 10.5 }]}>
+                Free NAPLAN Quest
+              </Text>
             </View>
           </View>
 
-          <View style={styles.statsPills}>
-            <View style={[styles.statPill, { backgroundColor: colors.writingLight }]}>
-              <Flame size={16} color={colors.writing} fill={state.streak > 0 ? colors.writing : 'transparent'} />
-              <Text style={[styles.statText, { color: colors.writingDark }]}>{state.streak}</Text>
+          <View style={[styles.statsPills, isCompact && { gap: 6 }]}>
+            <View
+              style={[
+                styles.statPill,
+                { backgroundColor: colors.writingLight },
+                isCompact && { paddingHorizontal: 9, paddingVertical: 6 },
+              ]}
+            >
+              <Flame
+                size={isCompact ? 14 : 16}
+                color={colors.writing}
+                fill={state.streak > 0 ? colors.writing : 'transparent'}
+              />
+              <Text style={[styles.statText, { color: colors.writingDark }, isCompact && { fontSize: 13 }]}>
+                {state.streak}
+              </Text>
             </View>
-            <View style={[styles.statPill, { backgroundColor: colors.goldLight }]}>
-              <Star size={16} color={colors.goldDark} fill={colors.gold} />
-              <Text style={[styles.statText, { color: colors.goldText }]}>{state.xp} XP</Text>
+            <View
+              style={[
+                styles.statPill,
+                { backgroundColor: colors.goldLight },
+                isCompact && { paddingHorizontal: 9, paddingVertical: 6 },
+              ]}
+            >
+              <Star size={isCompact ? 14 : 16} color={colors.goldDark} fill={colors.gold} />
+              <Text style={[styles.statText, { color: colors.goldText }, isCompact && { fontSize: 13 }]}>
+                {state.xp} XP
+              </Text>
             </View>
           </View>
         </View>
@@ -130,7 +157,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
                 accessibilityState={{ selected: active }}
                 accessibilityLabel={`Select Year ${y}`}
               >
-                <Text style={[styles.yearChipText, active && styles.yearChipTextActive]}>
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.yearChipText,
+                    isCompact && { fontSize: 13 },
+                    active && styles.yearChipTextActive,
+                  ]}
+                >
                   Year {y}
                 </Text>
               </Pressable>
@@ -138,42 +172,93 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
           })}
         </View>
 
-        {/* Hero Welcome Card with Roo + Daily Goal Ring */}
-        <View style={styles.heroCard}>
-          <View style={styles.heroLeft}>
-            <View style={styles.levelBadge}>
-              <Sparkles size={13} color={colors.goldText} />
-              <Text style={styles.levelBadgeText}>
-                Lv.{lvl.current.level} · {lvl.current.title}
-              </Text>
-            </View>
-            <Text style={styles.heroTitle}>{greeting}</Text>
-            <Text style={styles.heroSub}>
-              {goalMet
-                ? 'Daily goal smashed! Keep hopping or try a mock quest.'
-                : `${Math.max(0, state.dailyGoal - state.todayCount)} quick questions to hit today’s goal.`}
-            </Text>
-            <View style={styles.heroActions}>
+        {/* Hero Welcome Card with Roo */}
+        <View
+          style={[
+            styles.heroCard,
+            isCompact && { flexDirection: 'column', alignItems: 'stretch', padding: spacing.lg },
+          ]}
+        >
+          {isCompact ? (
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.levelBadge}>
+                    <Sparkles size={12} color={colors.goldText} />
+                    <Text style={styles.levelBadgeText}>
+                      Lv.{lvl.current.level} · {lvl.current.title}
+                    </Text>
+                  </View>
+                  <Text style={[styles.heroTitle, { fontSize: 23, lineHeight: 27 }]}>{greeting}</Text>
+                  <Text style={[styles.heroSub, { fontSize: 13.5, lineHeight: 19, marginBottom: 0 }]}>
+                    {goalMet
+                      ? 'Daily goal smashed! Keep hopping.'
+                      : `${Math.max(0, state.dailyGoal - state.todayCount)} quick questions to hit today’s goal.`}
+                  </Text>
+                </View>
+                <Image
+                  source={require('../../assets/roo-mascot.png')}
+                  style={{
+                    width: 88,
+                    height: 88,
+                    borderRadius: 20,
+                    backgroundColor: colors.bg,
+                    borderWidth: 2.5,
+                    borderColor: 'rgba(255,255,255,0.45)',
+                  }}
+                  resizeMode="contain"
+                  accessibilityLabel="Roo the kangaroo cheering with a golden pencil"
+                />
+              </View>
               <TactileButton
                 label="Start Daily Quest"
                 onPress={handleDailyMix}
+                fullWidth
                 bg={colors.gold}
                 lipColor={colors.goldDark}
                 textColor={colors.ink}
                 icon={<Zap size={17} color={colors.ink} fill={colors.ink} />}
                 testID="start-daily-quest"
               />
-            </View>
-          </View>
+            </>
+          ) : (
+            <>
+              <View style={styles.heroLeft}>
+                <View style={styles.levelBadge}>
+                  <Sparkles size={13} color={colors.goldText} />
+                  <Text style={styles.levelBadgeText}>
+                    Lv.{lvl.current.level} · {lvl.current.title}
+                  </Text>
+                </View>
+                <Text style={styles.heroTitle}>{greeting}</Text>
+                <Text style={styles.heroSub}>
+                  {goalMet
+                    ? 'Daily goal smashed! Keep hopping or try a mock quest.'
+                    : `${Math.max(0, state.dailyGoal - state.todayCount)} quick questions to hit today’s goal.`}
+                </Text>
+                <View style={styles.heroActions}>
+                  <TactileButton
+                    label="Start Daily Quest"
+                    onPress={handleDailyMix}
+                    bg={colors.gold}
+                    lipColor={colors.goldDark}
+                    textColor={colors.ink}
+                    icon={<Zap size={17} color={colors.ink} fill={colors.ink} />}
+                    testID="start-daily-quest"
+                  />
+                </View>
+              </View>
 
-          <View style={styles.heroRight}>
-            <Image
-              source={require('../../assets/roo-mascot.png')}
-              style={styles.mascotImg}
-              resizeMode="contain"
-              accessibilityLabel="Roo the kangaroo cheering with a golden pencil"
-            />
-          </View>
+              <View style={styles.heroRight}>
+                <Image
+                  source={require('../../assets/roo-mascot.png')}
+                  style={styles.mascotImg}
+                  resizeMode="contain"
+                  accessibilityLabel="Roo the kangaroo cheering with a golden pencil"
+                />
+              </View>
+            </>
+          )}
         </View>
 
         {/* Compact Daily Goal & XP Strip */}
