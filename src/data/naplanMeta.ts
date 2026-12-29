@@ -25,7 +25,7 @@ export const DOMAIN_INFO: Record<Domain, DomainInfo> = {
     darkColor: colors.writingDark,
     lightBg: colors.writingLight,
     officialMinutes: { 3: 40, 5: 42, 7: 42, 9: 42 },
-    notes: 'Year 3 writing is completed on paper; Years 5, 7 & 9 are online.',
+    notes: '2027: Year 3 is on paper; Years 5, 7 & 9 are online. From 2028, Year 5 returns to pen & paper.',
   },
   reading: {
     id: 'reading',

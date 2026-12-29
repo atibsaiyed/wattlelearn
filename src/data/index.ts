@@ -2,17 +2,21 @@ import { PASSAGES, READING_QUESTIONS } from './readingBank';
 import { CONVENTIONS_QUESTIONS } from './conventionsBank';
 import { NUMERACY_QUESTIONS } from './numeracyBank';
 import { BONUS_QUESTIONS } from './bonusBank';
+import { EXPANSION_PASSAGES, EXPANSION_QUESTIONS } from './expansionBank';
 import { Passage, Question, QuizDomain, YearLevel } from '../types';
+
+export const ALL_PASSAGES: Passage[] = [...PASSAGES, ...EXPANSION_PASSAGES];
 
 export const ALL_QUESTIONS: Question[] = [
   ...READING_QUESTIONS,
   ...CONVENTIONS_QUESTIONS,
   ...NUMERACY_QUESTIONS,
   ...BONUS_QUESTIONS,
+  ...EXPANSION_QUESTIONS,
 ];
 
 export const PASSAGE_MAP: Record<string, Passage> = Object.fromEntries(
-  PASSAGES.map((p) => [p.id, p])
+  ALL_PASSAGES.map((p) => [p.id, p])
 );
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(

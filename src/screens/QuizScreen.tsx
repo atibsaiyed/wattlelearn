@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Animated,
+  Easing,
   Modal,
   Pressable,
   ScrollView,
@@ -94,6 +96,19 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
   const [isCorrect, setIsCorrect] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const questionStartRef = useRef<number>(Date.now());
+  const feedbackShake = useRef(new Animated.Value(0)).current;
+  const feedbackPop = useRef(new Animated.Value(1)).current;
+  const cardEnter = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    cardEnter.setValue(0);
+    Animated.timing(cardEnter, {
+      toValue: 1,
+      duration: 280,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [currentIdx, cardEnter]);
 
   // Modals & Timer
   const [showCalc, setShowCalc] = useState(false);
@@ -188,9 +203,21 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
     if (ok) {
       setStreakInQuiz((s) => s + 1);
       triggerSuccess(state.hapticsEnabled);
+      Animated.sequence([
+        Animated.spring(feedbackPop, { toValue: 1.03, speed: 35, bounciness: 12, useNativeDriver: true }),
+        Animated.spring(feedbackPop, { toValue: 1, speed: 24, bounciness: 8, useNativeDriver: true }),
+      ]).start();
     } else {
       setStreakInQuiz(0);
       triggerError(state.hapticsEnabled);
+      feedbackShake.setValue(0);
+      Animated.sequence([
+        Animated.timing(feedbackShake, { toValue: 8, duration: 55, useNativeDriver: true }),
+        Animated.timing(feedbackShake, { toValue: -8, duration: 55, useNativeDriver: true }),
+        Animated.timing(feedbackShake, { toValue: 5, duration: 50, useNativeDriver: true }),
+        Animated.timing(feedbackShake, { toValue: -4, duration: 45, useNativeDriver: true }),
+        Animated.timing(feedbackShake, { toValue: 0, duration: 40, useNativeDriver: true }),
+      ]).start();
     }
   };
 
@@ -302,7 +329,24 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.inner}>
+        <Animated.View
+          style={[
+            styles.inner,
+            {
+              opacity: cardEnter,
+              transform: [
+                {
+                  translateY: cardEnter.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [14, 0],
+                  }),
+                },
+                { translateX: feedbackShake },
+                { scale: feedbackPop },
+              ],
+            },
+          ]}
+        >
           {/* Tags Row */}
           <View style={styles.tagRow}>
             <View style={[styles.domainChip, { backgroundColor: domainInfo.lightBg }]}>
@@ -391,6 +435,11 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
                 </Pressable>
               )}
             </View>
+            {currentQ.domain === 'reading' && (
+              <Text style={{ fontFamily: fonts.bodySemi, fontSize: 11.5, color: colors.inkMuted, marginTop: 6 }}>
+                Study helper: Read-Aloud is turned off in the real NAPLAN Reading test.
+              </Text>
+            )}
             {!submitted && showHint && (
               <View style={styles.hintCard}>
                 <Text style={styles.hintCardText}>{getQuestionHint(currentQ)}</Text>
@@ -600,7 +649,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
               )}
             </View>
           )}
-        </View>
+        </Animated.View>
       </ScrollView>
 
       {/* Bottom Action / Feedback Tray */}

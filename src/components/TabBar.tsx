@@ -1,5 +1,12 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { Home, Compass, Feather, Trophy, ShieldCheck } from 'lucide-react-native';
 import { TabRoute } from '../types';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows } from '../theme/tokens';
@@ -19,10 +26,63 @@ const ITEMS: { key: TabRoute; label: string; Icon: any }[] = [
 ];
 
 export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount = 0 }) => {
+  const [barWidth, setBarWidth] = useState(0);
+  const activeIdx = Math.max(0, ITEMS.findIndex((i) => i.key === active));
+  const slideX = useRef(new Animated.Value(0)).current;
+  const popAnims = useRef(ITEMS.map(() => new Animated.Value(1))).current;
+
+  const horizontalPad = 8;
+  const innerWidth = Math.max(0, barWidth - horizontalPad * 2);
+  const slotWidth = innerWidth > 0 ? innerWidth / ITEMS.length : 0;
+
+  useEffect(() => {
+    if (slotWidth <= 0) return;
+    Animated.spring(slideX, {
+      toValue: activeIdx * slotWidth,
+      speed: 22,
+      bounciness: 6,
+      useNativeDriver: true,
+    }).start();
+
+    Animated.sequence([
+      Animated.spring(popAnims[activeIdx], {
+        toValue: 1.18,
+        speed: 40,
+        bounciness: 10,
+        useNativeDriver: true,
+      }),
+      Animated.spring(popAnims[activeIdx], {
+        toValue: 1,
+        speed: 28,
+        bounciness: 8,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [activeIdx, slotWidth, slideX, popAnims]);
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    setBarWidth(e.nativeEvent.layout.width);
+  };
+
   return (
-    <View style={styles.outer}>
-      <View style={styles.bar}>
-        {ITEMS.map(({ key, label, Icon }) => {
+    <View style={styles.outer} pointerEvents="box-none">
+      <View style={styles.shell} onLayout={onLayout}>
+        {/* Animated sliding pill indicator */}
+        {slotWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.indicator,
+              {
+                width: slotWidth - 6,
+                left: horizontalPad + 3,
+                transform: [{ translateX: slideX }],
+              },
+            ]}
+          />
+        )}
+
+        {ITEMS.map(({ key, label, Icon }, idx) => {
           const isActive = active === key;
           return (
             <Pressable
@@ -30,24 +90,31 @@ export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount =
               onPress={() => onSelect(key)}
               style={({ pressed }) => [
                 styles.item,
-                isActive && styles.itemActive,
-                pressed && { opacity: 0.75 },
+                pressed && { opacity: 0.78 },
               ]}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={label}
             >
-              <View style={styles.iconBox}>
+              <Animated.View
+                style={[
+                  styles.iconBox,
+                  { transform: [{ scale: popAnims[idx] }] },
+                ]}
+              >
                 <Icon
-                  size={21}
-                  color={isActive ? colors.teal : colors.inkMuted}
+                  size={20}
+                  color={isActive ? colors.tealDark : colors.inkMuted}
                   strokeWidth={isActive ? 2.6 : 2}
                 />
                 {key === 'progress' && mistakeCount > 0 && (
                   <View style={styles.dot} />
                 )}
-              </View>
-              <Text style={[styles.label, isActive && styles.labelActive]}>
+              </Animated.View>
+              <Text
+                numberOfLines={1}
+                style={[styles.label, isActive && styles.labelActive]}
+              >
                 {label}
               </Text>
             </Pressable>
@@ -60,29 +127,41 @@ export const TabBar: React.FC<TabBarProps> = ({ active, onSelect, mistakeCount =
 
 const styles = StyleSheet.create({
   outer: {
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    backgroundColor: 'transparent',
     alignItems: 'center',
-    ...shadows.card,
+    paddingHorizontal: 10,
+    paddingTop: 4,
+    paddingBottom: 8,
   },
-  bar: {
+  shell: {
     width: '100%',
-    maxWidth: MAX_CONTENT_WIDTH,
+    maxWidth: MAX_CONTENT_WIDTH - 16,
     flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 253, 249, 0.96)',
+    borderRadius: radius.xl + 4,
+    borderWidth: 1.5,
+    borderColor: colors.border,
     paddingHorizontal: 8,
-    paddingTop: 8,
-    paddingBottom: 10,
+    paddingVertical: 7,
+    position: 'relative',
+    ...shadows.floating,
+  },
+  indicator: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    borderRadius: radius.lg + 2,
+    backgroundColor: colors.tealLight,
+    borderWidth: 1,
+    borderColor: '#C2E6DF',
   },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    borderRadius: radius.md,
-  },
-  itemActive: {
-    backgroundColor: colors.tealLight,
+    paddingVertical: 5,
+    zIndex: 1,
   },
   iconBox: {
     position: 'relative',
@@ -100,12 +179,12 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.bodyBold,
-    fontSize: 11,
+    fontSize: 10.5,
     color: colors.inkMuted,
     marginTop: 2,
   },
   labelActive: {
-    color: colors.teal,
+    color: colors.tealDark,
     fontFamily: fonts.bodyExtra,
   },
 });

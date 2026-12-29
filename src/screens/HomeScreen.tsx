@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
-  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -11,44 +10,35 @@ import {
   View,
 } from 'react-native';
 import {
-  BookOpen,
-  Calculator,
   ChevronRight,
-  Feather,
   Flame,
-  GraduationCap,
   Lightbulb,
   RotateCcw,
+  ShieldCheck,
   Sparkles,
-  SpellCheck2,
   Star,
   X,
   Zap,
 } from 'lucide-react-native';
 import { useProgress } from '../store/storage';
-import { DOMAIN_INFO, OFFICIAL_TEST_ORDER, YEAR_LEVELS, getXpLevel } from '../data/naplanMeta';
+import { DOMAIN_INFO, YEAR_LEVELS, getXpLevel } from '../data/naplanMeta';
 import { getGuidesForYear, StudyGuide, YEAR_PROFILES } from '../data/studyGuides';
 import { getQuestionCount } from '../data';
-import { getDomainProficiency } from '../store/progress';
 import { QuizDomain, QuizSessionConfig, TabRoute, YearLevel } from '../types';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../theme/tokens';
 import { ProgressRing } from '../components/ProgressRing';
 import { TactileButton } from '../components/TactileButton';
-import { ProficiencyPill } from '../components/ProficiencyPill';
 import { SpeakButton } from '../components/SpeakButton';
+import { BotanicalBackdrop } from '../components/BotanicalBackdrop';
+import { AnimatedMascot } from '../components/AnimatedMascot';
+import { QuestPath } from '../components/QuestPath';
+import { FadeSlideIn } from '../components/FadeSlideIn';
 import { triggerTap } from '../utils/haptics';
 
 interface HomeScreenProps {
   onStartQuiz: (config: QuizSessionConfig) => void;
   onNavigate: (tab: TabRoute) => void;
 }
-
-const DOMAIN_ICONS: Record<string, any> = {
-  reading: BookOpen,
-  conventions: SpellCheck2,
-  numeracy: Calculator,
-  writing: Feather,
-};
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate }) => {
   const { width } = useWindowDimensions();
@@ -65,7 +55,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
   const swapAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    swapAnim.setValue(0.86);
+    swapAnim.setValue(0.9);
     Animated.spring(swapAnim, {
       toValue: 1,
       speed: 22,
@@ -73,10 +63,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
       useNativeDriver: true,
     }).start();
   }, [state.year, swapAnim]);
-
-  const yearMistakes = state.mistakeIds.filter((id) =>
-    id.includes(`${state.year}-`)
-  );
 
   const greeting = state.studentName ? `G’day, ${state.studentName}!` : 'G’day, explorer!';
 
@@ -89,9 +75,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
       getQuestionCount(y, 'reading') +
       getQuestionCount(y, 'conventions') +
       getQuestionCount(y, 'numeracy');
-    setSwitchBanner(`Switched to Year ${y} (${yp.ages}) · ${totalQs} Qs & ${yp.writingFormat}`);
+    setSwitchBanner(`Year ${y} (${yp.ages}) · ${totalQs} Qs · ${yp.writingFormat}`);
     setTimeout(() => {
-      setSwitchBanner((curr) => (curr?.startsWith(`Switched to Year ${y}`) ? null : curr));
+      setSwitchBanner((curr) => (curr?.startsWith(`Year ${y}`) ? null : curr));
     }, 3000);
   };
 
@@ -122,229 +108,146 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.inner}>
-        {/* Top brand bar + Streak/XP pills */}
-        <View style={styles.topRow}>
-          <View style={styles.brandLockup}>
-            <Image
-              source={require('../../assets/roo-mascot.png')}
-              style={[styles.avatar, isCompact && { width: 38, height: 38, borderRadius: 19 }]}
-              resizeMode="contain"
-              accessibilityLabel="Roo mascot avatar"
-            />
+      {/* Full-bleed sunlit eucalyptus botanical hero */}
+      <View style={styles.heroBand}>
+        <BotanicalBackdrop variant="teal" height={isCompact ? 345 : 300} />
+
+        <View style={styles.heroInner}>
+          {/* Brand + Streak/XP Bar */}
+          <View style={styles.topRow}>
             <View>
-              <Text style={[styles.brandName, isCompact && { fontSize: 19, lineHeight: 22 }]}>
+              <Text style={[styles.brandName, isCompact && { fontSize: 21 }]}>
                 WattleLearn
               </Text>
-              <Text style={[styles.brandTag, isCompact && { fontSize: 10.5 }]}>
-                Free NAPLAN Quest
-              </Text>
+              <Text style={styles.brandTag}>100% Free NAPLAN Quest</Text>
             </View>
-          </View>
 
-          <View style={[styles.statsPills, isCompact && { gap: 6 }]}>
-            <View
-              style={[
-                styles.statPill,
-                { backgroundColor: colors.writingLight },
-                isCompact && { paddingHorizontal: 9, paddingVertical: 6 },
-              ]}
-            >
-              <Flame
-                size={isCompact ? 14 : 16}
-                color={colors.writing}
-                fill={state.streak > 0 ? colors.writing : 'transparent'}
-              />
-              <Text style={[styles.statText, { color: colors.writingDark }, isCompact && { fontSize: 13 }]}>
-                {state.streak}
-              </Text>
-            </View>
-            <View
-              style={[
-                styles.statPill,
-                { backgroundColor: colors.goldLight },
-                isCompact && { paddingHorizontal: 9, paddingVertical: 6 },
-              ]}
-            >
-              <Star size={isCompact ? 14 : 16} color={colors.goldDark} fill={colors.gold} />
-              <Text style={[styles.statText, { color: colors.goldText }, isCompact && { fontSize: 13 }]}>
-                {state.xp} XP
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Year Level Selector */}
-        <View style={styles.yearRow} accessibilityRole="tablist">
-          {YEAR_LEVELS.map((y) => {
-            const active = state.year === y;
-            return (
-              <Pressable
-                key={y}
-                onPress={() => handleYear(y)}
-                style={({ pressed }) => [
-                  styles.yearChip,
-                  active && styles.yearChipActive,
-                  pressed && { opacity: 0.85 },
-                ]}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Select Year ${y}`}
-              >
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.yearChipText,
-                    isCompact && { fontSize: 13 },
-                    active && styles.yearChipTextActive,
-                  ]}
-                >
-                  Year {y}
+            <View style={styles.statsPills}>
+              <View style={[styles.statPill, { backgroundColor: 'rgba(255,243,230,0.96)' }]}>
+                <Flame
+                  size={15}
+                  color={colors.writing}
+                  fill={state.streak > 0 ? colors.writing : 'transparent'}
+                />
+                <Text style={[styles.statText, { color: colors.writingDark }]}>
+                  {state.streak}
                 </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* Live Year Switch Toast */}
-        {switchBanner && (
-          <View style={styles.switchToast}>
-            <Sparkles size={14} color={colors.tealDark} />
-            <Text style={styles.switchToastText}>{switchBanner}</Text>
+              </View>
+              <View style={[styles.statPill, { backgroundColor: 'rgba(255,245,218,0.96)' }]}>
+                <Star size={15} color={colors.goldDark} fill={colors.gold} />
+                <Text style={[styles.statText, { color: colors.goldText }]}>
+                  {state.xp} XP
+                </Text>
+              </View>
+            </View>
           </View>
-        )}
 
-        {/* Animated Year-Tailored Content Container */}
-        <Animated.View
-          style={{
-            opacity: swapAnim,
-            transform: [
+          {/* Year Level Selector */}
+          <View style={styles.yearRow} accessibilityRole="tablist">
+            {YEAR_LEVELS.map((y) => {
+              const active = state.year === y;
+              return (
+                <Pressable
+                  key={y}
+                  onPress={() => handleYear(y)}
+                  style={({ pressed }) => [
+                    styles.yearChip,
+                    active && styles.yearChipActive,
+                    pressed && { opacity: 0.85 },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Select Year ${y}`}
+                >
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.yearChipText,
+                      isCompact && { fontSize: 13 },
+                      active && styles.yearChipTextActive,
+                    ]}
+                  >
+                    Year {y}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {switchBanner && (
+            <View style={styles.switchToast}>
+              <Sparkles size={13} color={colors.goldText} />
+              <Text style={styles.switchToastText} numberOfLines={1}>
+                {switchBanner}
+              </Text>
+            </View>
+          )}
+
+          {/* Hero Greeting + Living Roo */}
+          <Animated.View
+            style={[
+              styles.heroContent,
+              isCompact && { flexDirection: 'column', alignItems: 'stretch', gap: 14 },
               {
-                translateY: swapAnim.interpolate({
-                  inputRange: [0.86, 1],
-                  outputRange: [8, 0],
-                }),
+                opacity: swapAnim,
+                transform: [
+                  {
+                    translateY: swapAnim.interpolate({
+                      inputRange: [0.9, 1],
+                      outputRange: [6, 0],
+                    }),
+                  },
+                ],
               },
-            ],
-          }}
-        >
-        {/* Hero Welcome Card with Roo */}
-        <View
-          style={[
-            styles.heroCard,
-            isCompact && { flexDirection: 'column', alignItems: 'stretch', padding: spacing.lg },
-          ]}
-        >
-          {isCompact ? (
-            <>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-                <View style={{ flex: 1 }}>
-                  <View style={styles.levelBadge}>
-                    <Sparkles size={12} color={colors.goldText} />
-                    <Text style={styles.levelBadgeText}>
-                      Year {state.year} · Lv.{lvl.current.level} {lvl.current.title}
-                    </Text>
-                  </View>
-                  <Text style={[styles.heroTitle, { fontSize: 23, lineHeight: 27 }]}>{greeting}</Text>
-                  <Text style={[styles.heroSub, { fontSize: 13.5, lineHeight: 19, marginBottom: 0 }]}>
-                    {profile.headline} · {profile.ages}
+            ]}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, flex: 1 }}>
+              <View style={{ flex: 1 }}>
+                <View style={styles.levelBadge}>
+                  <Sparkles size={11} color={colors.goldText} />
+                  <Text style={styles.levelBadgeText}>
+                    Lv.{lvl.current.level} {lvl.current.title} · {profile.ages}
                   </Text>
                 </View>
-                <Image
-                  source={require('../../assets/roo-mascot.png')}
-                  style={{
-                    width: 88,
-                    height: 88,
-                    borderRadius: 20,
-                    backgroundColor: colors.bg,
-                    borderWidth: 2.5,
-                    borderColor: 'rgba(255,255,255,0.45)',
-                  }}
-                  resizeMode="contain"
-                  accessibilityLabel="Roo the kangaroo cheering with a golden pencil"
-                />
+                <Text style={[styles.heroTitle, isCompact && { fontSize: 25 }]}>
+                  {greeting}
+                </Text>
+                <Text style={styles.heroSub} numberOfLines={2}>
+                  {profile.headline}
+                </Text>
               </View>
+
+              <AnimatedMascot
+                size={isCompact ? 76 : 92}
+                mood="idle"
+                ringColor={colors.gold}
+                haloColor="rgba(255,255,255,0.22)"
+                onPress={() => triggerTap(state.hapticsEnabled)}
+              />
+            </View>
+
+            <View style={isCompact ? { width: '100%' } : { alignSelf: 'flex-start' }}>
               <TactileButton
-                label={`Start Year ${state.year} Daily Quest`}
+                label="Start Daily Quest"
                 onPress={handleDailyMix}
-                fullWidth
                 bg={colors.gold}
                 lipColor={colors.goldDark}
                 textColor={colors.ink}
                 icon={<Zap size={17} color={colors.ink} fill={colors.ink} />}
-                testID="start-daily-quest"
+                fullWidth={isCompact}
+                size="md"
               />
-            </>
-          ) : (
-            <>
-              <View style={styles.heroLeft}>
-                <View style={styles.levelBadge}>
-                  <Sparkles size={13} color={colors.goldText} />
-                  <Text style={styles.levelBadgeText}>
-                    Year {state.year} · Lv.{lvl.current.level} {lvl.current.title}
-                  </Text>
-                </View>
-                <Text style={styles.heroTitle}>{greeting}</Text>
-                <Text style={styles.heroSub}>
-                  {profile.headline} ({profile.ages}) —{' '}
-                  {goalMet
-                    ? 'Daily goal smashed! Keep hopping.'
-                    : `${Math.max(0, state.dailyGoal - state.todayCount)} quick questions to hit today’s goal.`}
-                </Text>
-                <View style={styles.heroActions}>
-                  <TactileButton
-                    label={`Start Year ${state.year} Daily Quest`}
-                    onPress={handleDailyMix}
-                    bg={colors.gold}
-                    lipColor={colors.goldDark}
-                    textColor={colors.ink}
-                    icon={<Zap size={17} color={colors.ink} fill={colors.ink} />}
-                    testID="start-daily-quest"
-                  />
-                </View>
-              </View>
-
-              <View style={styles.heroRight}>
-                <Image
-                  source={require('../../assets/roo-mascot.png')}
-                  style={styles.mascotImg}
-                  resizeMode="contain"
-                  accessibilityLabel="Roo the kangaroo cheering with a golden pencil"
-                />
-              </View>
-            </>
-          )}
+            </View>
+          </Animated.View>
         </View>
+      </View>
 
-        {/* Year-Specific Overview & Focus Card */}
-        <View style={styles.yearProfileCard}>
-          <View style={styles.yearProfileHead}>
-            <View style={styles.yearProfileIcon}>
-              <GraduationCap size={19} color={colors.tealDark} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.yearProfileTitle}>
-                What’s inside Year {state.year} ({profile.ages})
-              </Text>
-            </View>
-            <View style={styles.yearHighlightPill}>
-              <Text style={styles.yearHighlightText}>{profile.highlightBadge}</Text>
-            </View>
-          </View>
-          <Text style={styles.yearProfileDesc}>{profile.summary}</Text>
-          <View style={styles.topicChipWrap}>
-            {profile.focusTopics.map((topic) => (
-              <View key={topic} style={styles.topicChip}>
-                <Text style={styles.topicChipText}>{topic}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-
-        {/* Compact Daily Goal & XP Strip */}
-        <View style={styles.goalStrip}>
+      {/* Main Content Overlapping Hero Bottom */}
+      <View style={styles.mainInner}>
+        {/* Floating Daily Goal & Level Progress Card */}
+        <FadeSlideIn delay={60} style={styles.goalCard}>
           <ProgressRing
-            size={60}
+            size={64}
             strokeWidth={7}
             progress={dailyPct}
             color={goalMet ? colors.success : colors.teal}
@@ -357,12 +260,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
 
           <View style={styles.goalInfo}>
             <Text style={styles.goalTitle}>
-              {goalMet ? 'Daily Goal Complete!' : 'Today’s Learning Goal'}
+              {goalMet ? 'Daily Goal Complete!' : 'Today’s Calm Goal'}
             </Text>
             <Text style={styles.goalSub}>
               {lvl.next.minXp - state.xp > 0
-                ? `${lvl.next.minXp - state.xp} XP to reach Lv.${lvl.next.level} ${lvl.next.title}`
-                : 'Max level champion!'}
+                ? `${lvl.next.minXp - state.xp} XP to Lv.${lvl.next.level} ${lvl.next.title}`
+                : 'Outback Legend achieved!'}
             </Text>
             <View style={styles.xpTrack}>
               <View
@@ -373,113 +276,56 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
               />
             </View>
           </View>
-        </View>
+        </FadeSlideIn>
 
-        {/* Optional Review Missed Questions Banner */}
+        {/* Optional Review Mistakes Banner */}
         {state.mistakeIds.length > 0 && (
-          <Pressable
-            onPress={handleMistakes}
-            style={({ pressed }) => [
-              styles.mistakeBanner,
-              pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] },
-            ]}
-          >
-            <View style={styles.mistakeIcon}>
-              <RotateCcw size={20} color={colors.conventions} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.mistakeTitle}>
-                Practice {state.mistakeIds.length} tricky question{state.mistakeIds.length > 1 ? 's' : ''}
-              </Text>
-              <Text style={styles.mistakeSub}>
-                Clear missed items to turn them into mastered XP!
-              </Text>
-            </View>
-            <ChevronRight size={20} color={colors.conventionsDark} />
-          </Pressable>
+          <FadeSlideIn delay={110}>
+            <Pressable
+              onPress={handleMistakes}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.mistakeBanner,
+                pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] },
+              ]}
+            >
+              <View style={styles.mistakeIcon}>
+                <RotateCcw size={18} color={colors.conventions} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.mistakeTitle}>
+                  Fix {state.mistakeIds.length} tricky question{state.mistakeIds.length > 1 ? 's' : ''}
+                </Text>
+                <Text style={styles.mistakeSub}>
+                  Turn missed questions into mastered XP!
+                </Text>
+              </View>
+              <ChevronRight size={19} color={colors.conventionsDark} />
+            </Pressable>
+          </FadeSlideIn>
         )}
 
-        {/* Section Header: 4 Official NAPLAN Domains */}
-        <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle}>Year {state.year} Quest Path</Text>
-          <Text style={styles.sectionHint}>Official NAPLAN test order</Text>
-        </View>
+        {/* Signature Winding Stepping-Stone Quest Map */}
+        <FadeSlideIn delay={140} style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>Year {state.year} Quest Trail</Text>
+          <Text style={styles.sectionHint}>Official NAPLAN order</Text>
+        </FadeSlideIn>
 
-        <View style={styles.domainGrid}>
-          {OFFICIAL_TEST_ORDER.map((domain, idx) => {
-            const info = DOMAIN_INFO[domain];
-            const Icon = DOMAIN_ICONS[domain];
-            const isWriting = domain === 'writing';
-            const prof = !isWriting
-              ? getDomainProficiency(state.domainStats[state.year][domain as QuizDomain])
-              : null;
+        <FadeSlideIn delay={180} style={styles.pathCard}>
+          <QuestPath
+            state={state}
+            onStartQuiz={onStartQuiz}
+            onNavigate={onNavigate}
+          />
+        </FadeSlideIn>
 
-            return (
-              <Pressable
-                key={domain}
-                onPress={() => {
-                  triggerTap(state.hapticsEnabled);
-                  if (isWriting) {
-                    onNavigate('write');
-                  } else {
-                    onStartQuiz({
-                      mode: 'adaptive',
-                      domain: domain as QuizDomain,
-                      year: state.year,
-                      title: `Year ${state.year} ${info.shortName} Quest`,
-                    });
-                  }
-                }}
-                style={({ pressed }) => [
-                  styles.domainCard,
-                  { borderBottomColor: colors.borderStrong },
-                  pressed && { transform: [{ translateY: 2 }], opacity: 0.95 },
-                ]}
-                accessibilityRole="button"
-                accessibilityLabel={`Start ${info.name}`}
-              >
-                <View style={styles.domainTopRow}>
-                  <View style={[styles.domainIconBox, { backgroundColor: info.lightBg }]}>
-                    <Icon size={24} color={info.color} strokeWidth={2.3} />
-                  </View>
-                  <View style={styles.stepPill}>
-                    <Text style={styles.stepPillText}>Step {idx + 1}</Text>
-                  </View>
-                </View>
-
-                <Text style={styles.domainTitle}>{info.name}</Text>
-                <Text style={styles.domainSub}>{info.subtitle}</Text>
-
-                <View style={styles.domainFooter}>
-                  {isWriting ? (
-                    <View style={[styles.tagPill, { backgroundColor: colors.writingLight }]}>
-                      <Text style={[styles.tagText, { color: colors.writingDark }]}>
-                        {info.officialMinutes[state.year]} min studio
-                      </Text>
-                    </View>
-                  ) : prof?.level ? (
-                    <ProficiencyPill level={prof.level} compact />
-                  ) : (
-                    <View style={[styles.tagPill, { backgroundColor: info.lightBg }]}>
-                      <Text style={[styles.tagText, { color: info.color }]}>
-                        {getQuestionCount(state.year, domain as QuizDomain)} Qs · {info.officialMinutes[state.year]}m test
-                      </Text>
-                    </View>
-                  )}
-                  <ChevronRight size={18} color={colors.inkMuted} />
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* Year-Specific Learning Material / Study Guides */}
-        <View style={styles.sectionHead}>
-          <Text style={styles.sectionTitle}>Year {state.year} Study Guides</Text>
+        {/* Study Guides Section */}
+        <FadeSlideIn delay={220} style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>Mini Study Guides</Text>
           <Text style={styles.sectionHint}>Learn before you quiz</Text>
-        </View>
+        </FadeSlideIn>
 
-        <View style={styles.guideList}>
+        <FadeSlideIn delay={260} style={styles.guideList}>
           {guides.map((g) => {
             const info = DOMAIN_INFO[g.domain];
             return (
@@ -511,17 +357,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
               </Pressable>
             );
           })}
-        </View>
+        </FadeSlideIn>
 
-        {/* Subtle reassurance footer */}
-        <View style={styles.freeCard}>
-          <Text style={styles.freeTitle}>Always Free · Kid-Safe · Offline Ready</Text>
-          <Text style={styles.freeText}>
-            100% original Australian English practice questions. No ads, no accounts, no tracking.
-            {yearMistakes.length > 0 ? ' Keep revisiting tricky questions to grow stronger.' : ''}
+        {/* Brand Promise Footer */}
+        <View style={styles.footerCard}>
+          <ShieldCheck size={16} color={colors.teal} />
+          <Text style={styles.footerText}>
+            100% Free · Zero Ads · Australian Curriculum v9.0 aligned · Independent of ACARA
           </Text>
         </View>
-        </Animated.View>
       </View>
 
       {/* Interactive Study Guide Reader Modal */}
@@ -569,7 +413,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
                   ))}
                 </View>
 
-                <View style={[styles.guideExampleBox, { borderLeftColor: info.color, backgroundColor: info.lightBg }]}>
+                <View
+                  style={[
+                    styles.guideExampleBox,
+                    { borderLeftColor: info.color, backgroundColor: info.lightBg },
+                  ]}
+                >
                   <Text style={[styles.guideExampleLabel, { color: info.darkColor }]}>
                     {activeGuide.example.label}
                   </Text>
@@ -622,52 +471,43 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
 };
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  content: {
+  screen: { flex: 1, backgroundColor: colors.bg },
+  content: { paddingBottom: 28 },
+  heroBand: {
+    width: '100%',
+    position: 'relative',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: 46,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: 'hidden',
   },
-  inner: {
+  heroInner: {
     width: '100%',
     maxWidth: MAX_CONTENT_WIDTH,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
-  brandLockup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 2,
-    borderColor: colors.gold,
-    backgroundColor: colors.bg,
+    marginBottom: 14,
   },
   brandName: {
     fontFamily: fonts.display,
-    fontSize: 21,
-    color: colors.teal,
-    lineHeight: 24,
+    fontSize: 23,
+    color: '#FFFFFF',
+    lineHeight: 26,
   },
   brandTag: {
     fontFamily: fonts.bodyBold,
     fontSize: 11.5,
-    color: colors.inkMuted,
+    color: 'rgba(255,255,255,0.85)',
   },
   statsPills: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   statPill: {
@@ -675,77 +515,67 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     paddingHorizontal: 11,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   statText: {
-    fontFamily: fonts.displaySemi,
-    fontSize: 14,
-    fontVariant: ['tabular-nums'],
+    fontFamily: fonts.bodyExtra,
+    fontSize: 13.5,
   },
   yearRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: spacing.lg,
+    marginBottom: 12,
   },
   yearChip: {
     flex: 1,
-    paddingVertical: 9,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.border,
     alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.28)',
   },
   yearChipActive: {
-    backgroundColor: colors.teal,
-    borderColor: colors.tealDark,
-    borderBottomWidth: 3,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
   },
   yearChipText: {
     fontFamily: fonts.displaySemi,
     fontSize: 14,
-    color: colors.inkSoft,
+    color: 'rgba(255,255,255,0.95)',
   },
   yearChipTextActive: {
-    color: '#FFFFFF',
+    color: colors.tealDark,
   },
-  heroCard: {
-    backgroundColor: colors.teal,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
+  switchToast: {
     flexDirection: 'row',
     alignItems: 'center',
-    overflow: 'hidden',
-    borderBottomWidth: 5,
-    borderBottomColor: colors.tealDark,
-    marginBottom: spacing.md,
-    ...shadows.card,
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.goldLight,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    marginBottom: 10,
   },
-  heroLeft: {
-    flex: 1.35,
-    paddingRight: 8,
+  switchToastText: {
+    fontFamily: fonts.bodyExtra,
+    fontSize: 11.5,
+    color: colors.goldText,
   },
-  heroRight: {
-    flex: 0.9,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  mascotImg: {
-    width: 132,
-    height: 132,
-    borderRadius: 24,
-    backgroundColor: colors.bg,
-    borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.45)',
+  heroContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    marginTop: 4,
   },
   levelBadge: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    alignSelf: 'flex-start',
+    gap: 4,
     backgroundColor: colors.goldLight,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -754,68 +584,68 @@ const styles = StyleSheet.create({
   },
   levelBadgeText: {
     fontFamily: fonts.bodyExtra,
-    fontSize: 11.5,
+    fontSize: 11,
     color: colors.goldText,
   },
   heroTitle: {
     fontFamily: fonts.display,
-    fontSize: 26,
+    fontSize: 28,
     color: '#FFFFFF',
-    lineHeight: 30,
-    marginBottom: 6,
+    lineHeight: 32,
   },
   heroSub: {
     fontFamily: fonts.bodySemi,
-    fontSize: 14,
+    fontSize: 13.5,
     color: 'rgba(255,255,255,0.9)',
-    lineHeight: 20,
-    marginBottom: 14,
+    marginTop: 4,
+    lineHeight: 19,
   },
-  heroActions: {
-    alignItems: 'flex-start',
+  mainInner: {
+    width: '100%',
+    maxWidth: MAX_CONTENT_WIDTH,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.lg,
+    marginTop: -28,
   },
-  goalStrip: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
+  goalCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    marginBottom: spacing.md,
-    ...shadows.card,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: 14,
+    ...shadows.floating,
   },
   ringVal: {
     fontFamily: fonts.displaySemi,
-    fontSize: 13,
+    fontSize: 14,
     color: colors.ink,
-    fontVariant: ['tabular-nums'],
   },
-  goalInfo: {
-    flex: 1,
-  },
+  goalInfo: { flex: 1 },
   goalTitle: {
     fontFamily: fonts.displaySemi,
-    fontSize: 16,
+    fontSize: 16.5,
     color: colors.ink,
-    marginBottom: 2,
   },
   goalSub: {
     fontFamily: fonts.bodySemi,
-    fontSize: 13,
-    color: colors.inkMuted,
+    fontSize: 12.5,
+    color: colors.inkSoft,
+    marginTop: 2,
     marginBottom: 8,
   },
   xpTrack: {
     height: 9,
-    borderRadius: 5,
+    borderRadius: radius.pill,
     backgroundColor: colors.bgElevated,
     overflow: 'hidden',
   },
   xpFill: {
     height: '100%',
-    borderRadius: 5,
+    borderRadius: radius.pill,
     backgroundColor: colors.gold,
   },
   mistakeBanner: {
@@ -823,36 +653,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: colors.conventionsLight,
-    borderWidth: 1.5,
-    borderColor: '#F6CDD4',
     borderRadius: radius.lg,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
+    borderWidth: 1.5,
+    borderColor: '#F3C5CE',
+    padding: 14,
+    marginBottom: 14,
   },
   mistakeIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   mistakeTitle: {
     fontFamily: fonts.displaySemi,
-    fontSize: 15,
+    fontSize: 14.5,
     color: colors.conventionsDark,
   },
   mistakeSub: {
     fontFamily: fonts.bodySemi,
-    fontSize: 12.5,
+    fontSize: 12,
     color: colors.inkSoft,
   },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
-    marginTop: 6,
-    marginBottom: spacing.md,
+    marginTop: 12,
+    marginBottom: 10,
   },
   sectionTitle: {
     fontFamily: fonts.display,
@@ -864,182 +694,24 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.inkMuted,
   },
-  domainGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: spacing.xl,
-  },
-  domainCard: {
-    flexGrow: 1,
-    flexBasis: '47%',
-    minWidth: 250,
-    backgroundColor: colors.surface,
+  pathCard: {
+    backgroundColor: colors.surfaceWarm,
     borderRadius: radius.xl,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomWidth: 4,
-    padding: spacing.lg,
-    ...shadows.card,
-  },
-  domainTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  domainIconBox: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepPill: {
-    backgroundColor: colors.bg,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  stepPillText: {
-    fontFamily: fonts.bodyExtra,
-    fontSize: 11,
-    color: colors.inkMuted,
-  },
-  domainTitle: {
-    fontFamily: fonts.displaySemi,
-    fontSize: 17,
-    color: colors.ink,
-    marginBottom: 3,
-  },
-  domainSub: {
-    fontFamily: fonts.bodySemi,
-    fontSize: 13,
-    color: colors.inkSoft,
-    marginBottom: 12,
-  },
-  domainFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  tagPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-  },
-  tagText: {
-    fontFamily: fonts.bodyExtra,
-    fontSize: 11.5,
-  },
-  freeCard: {
-    backgroundColor: colors.bgElevated,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    alignItems: 'center',
-  },
-  freeTitle: {
-    fontFamily: fonts.displaySemi,
-    fontSize: 13.5,
-    color: colors.tealDark,
-    marginBottom: 3,
-  },
-  freeText: {
-    fontFamily: fonts.body,
-    fontSize: 12.5,
-    color: colors.inkSoft,
-    textAlign: 'center',
-    lineHeight: 18,
-  },
-  switchToast: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: colors.tealLight,
-    borderWidth: 1,
-    borderColor: '#B5DFD9',
-    borderRadius: radius.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    marginBottom: spacing.md,
-  },
-  switchToastText: {
-    fontFamily: fonts.bodyExtra,
-    fontSize: 12.5,
-    color: colors.tealDark,
-    textAlign: 'center',
-  },
-  yearProfileCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    ...shadows.card,
-  },
-  yearProfileHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-    flexWrap: 'wrap',
-  },
-  yearProfileIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    backgroundColor: colors.tealLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  yearProfileTitle: {
-    fontFamily: fonts.displaySemi,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  yearHighlightPill: {
-    backgroundColor: colors.goldLight,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-  },
-  yearHighlightText: {
-    fontFamily: fonts.bodyExtra,
-    fontSize: 11,
-    color: colors.goldText,
-  },
-  yearProfileDesc: {
-    fontFamily: fonts.body,
-    fontSize: 13.5,
-    color: colors.inkSoft,
-    lineHeight: 19,
-    marginBottom: 10,
-  },
-  topicChipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  topicChip: {
-    backgroundColor: colors.bg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
+    paddingTop: 18,
+    paddingBottom: 24,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    marginBottom: 10,
+    overflow: 'hidden',
+    ...shadows.card,
   },
-  topicChipText: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11.5,
-    color: colors.inkSoft,
+  pathBottomSpacer: {
+    height: 46,
   },
   guideList: {
-    gap: 9,
-    marginBottom: spacing.xl,
+    gap: 10,
+    marginBottom: 16,
   },
   guideCard: {
     flexDirection: 'row',
@@ -1049,14 +721,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.border,
-    borderBottomWidth: 3,
-    padding: 13,
+    padding: 14,
     ...shadows.card,
   },
   guideIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1064,34 +735,47 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: 2,
   },
   guideDomain: {
     fontFamily: fonts.bodyExtra,
-    fontSize: 11,
+    fontSize: 11.5,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   guideTime: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11,
+    fontFamily: fonts.bodySemi,
+    fontSize: 11.5,
     color: colors.inkMuted,
   },
   guideTitle: {
     fontFamily: fonts.displaySemi,
     fontSize: 15,
     color: colors.ink,
+    marginTop: 1,
   },
-  guideModalWrap: {
-    flex: 1,
-    backgroundColor: colors.bg,
-  },
-  guideModalHeader: {
+  footerCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+  },
+  footerText: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 11.5,
+    color: colors.inkMuted,
+    textAlign: 'center',
+    flexShrink: 1,
+  },
+  guideModalWrap: { flex: 1, backgroundColor: colors.bg },
+  guideModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: 12,
     paddingHorizontal: spacing.lg,
-    paddingVertical: 16,
+    paddingTop: 22,
+    paddingBottom: 14,
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -1100,39 +784,36 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyExtra,
     fontSize: 12,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 2,
+    letterSpacing: 0.4,
   },
   guideModalTitle: {
     fontFamily: fonts.display,
-    fontSize: 21,
+    fontSize: 22,
     color: colors.ink,
-    lineHeight: 26,
+    marginTop: 2,
   },
   guideCloseBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: colors.bgElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   guideModalScroll: {
-    padding: spacing.xl,
-    maxWidth: MAX_CONTENT_WIDTH,
-    alignSelf: 'center',
-    width: '100%',
+    padding: spacing.lg,
     gap: 16,
+    paddingBottom: 28,
   },
   guideSummary: {
     fontFamily: fonts.bodySemi,
-    fontSize: 16,
-    lineHeight: 24,
-    color: colors.ink,
+    fontSize: 15.5,
+    color: colors.inkSoft,
+    lineHeight: 23,
   },
   guideSectionBox: {
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.border,
     padding: spacing.lg,
@@ -1140,7 +821,7 @@ const styles = StyleSheet.create({
   },
   guideSectionTitle: {
     fontFamily: fonts.displaySemi,
-    fontSize: 16.5,
+    fontSize: 16,
     color: colors.ink,
   },
   guideRuleRow: {
@@ -1156,16 +837,16 @@ const styles = StyleSheet.create({
   },
   guideRuleText: {
     flex: 1,
-    fontFamily: fonts.body,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.inkSoft,
+    fontFamily: fonts.bodySemi,
+    fontSize: 14.5,
+    color: colors.ink,
+    lineHeight: 21,
   },
   guideExampleBox: {
     borderRadius: radius.lg,
     borderLeftWidth: 4,
     padding: spacing.lg,
-    gap: 4,
+    gap: 6,
   },
   guideExampleLabel: {
     fontFamily: fonts.bodyExtra,
@@ -1174,43 +855,42 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   guideExampleText: {
-    fontFamily: fonts.displaySemi,
-    fontSize: 16,
+    fontFamily: fonts.bodyBold,
+    fontSize: 15,
     color: colors.ink,
-    lineHeight: 23,
+    lineHeight: 22,
   },
   guideExampleNote: {
-    fontFamily: fonts.body,
+    fontFamily: fonts.bodySemi,
     fontSize: 13.5,
     color: colors.inkSoft,
-    marginTop: 2,
+    lineHeight: 20,
   },
   guideTrapBox: {
-    backgroundColor: colors.goldLight,
+    backgroundColor: colors.warningLight,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: '#F2D078',
+    borderWidth: 1,
+    borderColor: '#F2C99A',
     padding: spacing.lg,
     gap: 4,
   },
   guideTrapLabel: {
     fontFamily: fonts.bodyExtra,
     fontSize: 12,
-    color: colors.goldText,
+    color: colors.warning,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   guideTrapText: {
     fontFamily: fonts.bodySemi,
-    fontSize: 14.5,
+    fontSize: 14,
     color: colors.ink,
-    lineHeight: 21,
+    lineHeight: 20,
   },
   guideModalFooter: {
     padding: spacing.lg,
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    alignItems: 'center',
   },
 });

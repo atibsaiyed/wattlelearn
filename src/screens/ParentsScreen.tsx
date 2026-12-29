@@ -272,10 +272,13 @@ export const ParentsScreen: React.FC = () => {
                 <Text style={styles.cardTitle}>About NAPLAN & Disclaimer</Text>
               </View>
               <Text style={styles.body}>
-                NAPLAN tests fundamental literacy and numeracy each March for Australian students in Years 3, 5, 7, and 9 across four domains: Writing, Reading, Conventions of Language, and Numeracy. Results are reported against 4 proficiency levels: Exceeding, Strong, Developing, and Needs additional support.
+                NAPLAN tests fundamental literacy and numeracy aligned with the Australian Curriculum v9.0 for Years 3, 5, 7, and 9 across Writing, Reading, Conventions of Language, and Numeracy. The official 2027 test window runs Wednesday 10 March to Monday 22 March 2027 (9 days). Results are reported against 4 proficiency levels: Exceeding, Strong, Developing, and Needs additional support.
+              </Text>
+              <Text style={[styles.body, { marginTop: 8 }]}>
+                Writing format update: Year 3 Writing is completed on paper. In November 2026, Australia’s education ministers agreed Year 5 Writing will return to pen and paper from 2028 (subject to ACARA implementation advice).
               </Text>
               <Text style={[styles.body, { marginTop: 8, color: colors.inkMuted }]}>
-                Disclaimer: WattleLearn is an independent free practice app and is not affiliated with, sponsored, or endorsed by ACARA or the official NAPLAN program. All passages, prompts, and questions are 100% original.
+                Disclaimer: NAPLAN® is a registered trademark of the Australian Curriculum, Assessment and Reporting Authority (ACARA). WattleLearn is an independent free practice app and is not affiliated with, sponsored, or endorsed by ACARA. All passages, prompts, and questions are 100% original. Practice levels shown in-app are learning guides only, not official NAPLAN scores.
               </Text>
             </View>
 

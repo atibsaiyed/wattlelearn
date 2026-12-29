@@ -51,7 +51,7 @@ interface ProgressContextValue {
   ) => { xpEarned: number; newlyUnlocked: string[]; proficiency: ProficiencyLevel };
   saveDraft: (draft: SavedWritingDraft) => { xpEarned: number; newlyUnlocked: string[] };
   resetAllProgress: () => void;
-  completeOnboarding: (year: YearLevel, name: string) => void;
+  completeOnboarding: (year: YearLevel, name: string, dailyGoal?: number) => void;
   signIn: () => Promise<SignInResult>;
   signOut: () => Promise<void>;
 }
@@ -278,11 +278,12 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [persist]);
 
   const completeOnboarding = useCallback(
-    (year: YearLevel, name: string) => {
+    (year: YearLevel, name: string, dailyGoal?: number) => {
       persist({
         ...state,
         year,
         studentName: name.trim().slice(0, 24),
+        dailyGoal: dailyGoal && dailyGoal > 0 ? dailyGoal : state.dailyGoal,
         onboardingComplete: true,
       });
     },

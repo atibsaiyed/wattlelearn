@@ -18,6 +18,7 @@ A research-backed breakdown of current NAPLAN & Australian learning apps, pricin
 | **Cluey Learning / Kip McGrath** | Live online / centres | **A$70–$99/hr** (A$386–$429/mo weekly) | Human tutors, personalised feedback, session recordings. | Very expensive; cancellation notice friction; out of reach for most Aussie families. |
 | **Khan Academy** | Web, iOS, Android | 100% Free | World-class free explanations & mastery tracking. | **US curriculum** (US spelling, USD, wrong grade alignment, no NAPLAN writing/conventions). |
 | **Education Perfect** | School-only | Ended home subscriptions (Apr 2024) | Widely trusted in Aussie schools. | **No longer sold to families directly** — big gap in the home market! |
+| **Eucaly** *(eucaly.au)* | iOS, Android | **Paid subscription** (7-day free trial) | Clean modern botanical UI ("one leaf per day"), adaptive difficulty, AU-formatted parent dashboard, no ads. | **Paywall after 7 days** — locks families into recurring monthly/yearly fees; fewer free guides/offline access. |
 
 ---
 

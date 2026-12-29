@@ -157,4 +157,80 @@ export const WRITING_PROMPTS: WritingPrompt[] = [
       9: { min: 400, max: 500 },
     },
   },
+  {
+    id: 'w-35-p3',
+    yearBand: '3-5',
+    genre: 'Persuasive',
+    title: 'Should Schools Have a Class Pet?',
+    stimulus:
+      'Your principal is asking students whether classrooms should look after a small pet—like stick insects, fish, or guinea pigs. Write a persuasive piece explaining why schools should or should not have class pets.',
+    scaffoldingTips: [
+      'State your opinion clearly in your opening sentence.',
+      'Give 2–3 strong reasons (e.g. responsibility, science learning, allergies, weekend care).',
+      'Use convincing words like "clearly", "importantly", and "must".',
+    ],
+    targetWords: {
+      3: { min: 150, max: 250 },
+      5: { min: 250, max: 350 },
+      7: { min: 350, max: 450 },
+      9: { min: 400, max: 500 },
+    },
+  },
+  {
+    id: 'w-35-n3',
+    yearBand: '3-5',
+    genre: 'Narrative',
+    title: 'The Message Inside the Old Cricket Bat',
+    stimulus:
+      'While tidying the garage, you discover a loose grip on a dusty wooden cricket bat—and tucked underneath is a tiny folded note from twenty years ago. Write a story about what happens next.',
+    scaffoldingTips: [
+      'Hook your reader immediately with the moment you find the note.',
+      'Build a clear problem or mystery to solve.',
+      'Describe sounds, smells, and textures to bring the scene alive.',
+    ],
+    targetWords: {
+      3: { min: 150, max: 250 },
+      5: { min: 250, max: 350 },
+      7: { min: 350, max: 450 },
+      9: { min: 400, max: 500 },
+    },
+  },
+  {
+    id: 'w-79-p3',
+    yearBand: '7-9',
+    genre: 'Persuasive',
+    title: 'Should Public Transport Be Free for Students?',
+    stimulus:
+      'Some Australian states have debated making buses, trains, and trams free for all school-aged students. Argue whether free student transport is a smart public investment.',
+    scaffoldingTips: [
+      'Frame your argument around equity, traffic congestion, and long-term habits.',
+      'Address a realistic counter-argument (e.g. funding or crowding) and rebut it calmly.',
+      'Vary sentence lengths to add rhythm and authority.',
+    ],
+    targetWords: {
+      3: { min: 150, max: 250 },
+      5: { min: 250, max: 350 },
+      7: { min: 350, max: 450 },
+      9: { min: 400, max: 500 },
+    },
+  },
+  {
+    id: 'w-79-n3',
+    yearBand: '7-9',
+    genre: 'Narrative',
+    title: 'When the Lighthouse Went Dark',
+    stimulus:
+      'Along a windswept stretch of southern coastline, the automated lighthouse blinks out for the first time in forty years—right as a small fishing boat signals from beyond the reef. Write the story.',
+    scaffoldingTips: [
+      'Build suspense through atmosphere, sharp verbs, and careful pacing.',
+      'Avoid rushing the climax; let key decisions feel earned.',
+      'Check paragraph breaks, dialogue punctuation, and Australian spelling.',
+    ],
+    targetWords: {
+      3: { min: 150, max: 250 },
+      5: { min: 250, max: 350 },
+      7: { min: 350, max: 450 },
+      9: { min: 400, max: 500 },
+    },
+  },
 ];
