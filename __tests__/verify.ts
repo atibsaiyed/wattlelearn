@@ -106,4 +106,20 @@ assert.ok(ins.strengths.length >= 1, 'Expected at least 1 strength after 2 corre
 assert.ok(ins.focusTopics.length >= 1, 'Expected at least 1 focus topic after missed Y5 Q');
 assert.equal(ins.weeklyPlan.length, 3, 'Expected 3 calm weekly plan steps');
 
-console.log(`ALL CHECKS PASSED: ${ALL_QUESTIONS.length} questions, ${Object.keys(PASSAGE_MAP).length} passages, ${WRITING_PROMPTS.length} writing prompts, ${BADGES.length} badges, Narrative=/${narMax}, Persuasive=/${perMax}, hints+insights OK`);
+// 10. Verify all 160+ questions and every SVG maths diagram
+assert.ok(ALL_QUESTIONS.length >= 160, `Expected >=160 questions, got ${ALL_QUESTIONS.length}`);
+let diagramCount = 0;
+for (const q of ALL_QUESTIONS) {
+  if (!q.diagram) continue;
+  diagramCount += 1;
+  if (q.diagram.kind === 'fraction_bar') {
+    assert.ok(q.diagram.total > 0 && q.diagram.shaded >= 0 && q.diagram.shaded <= q.diagram.total, `Bad fraction_bar on ${q.id}`);
+  } else if (q.diagram.kind === 'clock') {
+    assert.ok(q.diagram.hour >= 1 && q.diagram.hour <= 12 && q.diagram.minute >= 0 && q.diagram.minute < 60, `Bad clock on ${q.id}`);
+  } else if (q.diagram.kind === 'number_line') {
+    assert.ok(q.diagram.min < q.diagram.max && q.diagram.step > 0, `Bad number_line on ${q.id}`);
+  }
+}
+assert.ok(diagramCount >= 16, `Expected >=16 diagram questions, got ${diagramCount}`);
+
+console.log(`ALL CHECKS PASSED: ${ALL_QUESTIONS.length} questions (${diagramCount} with SVG diagrams), ${Object.keys(PASSAGE_MAP).length} passages, ${WRITING_PROMPTS.length} writing prompts, ${BADGES.length} badges, Narrative=/${narMax}, Persuasive=/${perMax}, hints+insights OK`);

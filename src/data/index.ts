@@ -1,12 +1,14 @@
 import { PASSAGES, READING_QUESTIONS } from './readingBank';
 import { CONVENTIONS_QUESTIONS } from './conventionsBank';
 import { NUMERACY_QUESTIONS } from './numeracyBank';
+import { BONUS_QUESTIONS } from './bonusBank';
 import { Passage, Question, QuizDomain, YearLevel } from '../types';
 
 export const ALL_QUESTIONS: Question[] = [
   ...READING_QUESTIONS,
   ...CONVENTIONS_QUESTIONS,
   ...NUMERACY_QUESTIONS,
+  ...BONUS_QUESTIONS,
 ];
 
 export const PASSAGE_MAP: Record<string, Passage> = Object.fromEntries(

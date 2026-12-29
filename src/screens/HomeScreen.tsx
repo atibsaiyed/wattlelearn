@@ -35,6 +35,7 @@ import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../t
 import { ProgressRing } from '../components/ProgressRing';
 import { TactileButton } from '../components/TactileButton';
 import { ProficiencyPill } from '../components/ProficiencyPill';
+import { SpeakButton } from '../components/SpeakButton';
 import { triggerTap } from '../utils/haptics';
 
 interface HomeScreenProps {
@@ -552,6 +553,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onStartQuiz, onNavigate 
               </View>
 
               <ScrollView contentContainerStyle={styles.guideModalScroll}>
+                <SpeakButton
+                  label="Listen to guide"
+                  text={`${activeGuide.title}. ${activeGuide.summary} Key rules: ${activeGuide.keyRules.join('. ')}. Watch out: ${activeGuide.commonTrap}`}
+                />
                 <Text style={styles.guideSummary}>{activeGuide.summary}</Text>
 
                 <View style={styles.guideSectionBox}>

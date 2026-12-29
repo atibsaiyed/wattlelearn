@@ -39,6 +39,8 @@ import { useProgress } from '../store/storage';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../theme/tokens';
 import { TactileButton } from '../components/TactileButton';
 import { CalculatorModal } from '../components/CalculatorModal';
+import { MathDiagram } from '../components/MathDiagram';
+import { SpeakButton } from '../components/SpeakButton';
 import { triggerError, triggerSuccess, triggerTap } from '../utils/haptics';
 
 interface QuizScreenProps {
@@ -357,33 +359,47 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
           {/* Question Prompt */}
           <Text style={styles.prompt}>{currentQ.prompt}</Text>
 
-          {/* Calm "Need a Hint?" Scaffolding (no penalty!) */}
-          {!submitted && (
-            <View style={styles.hintWrap}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerTap(state.hapticsEnabled);
-                  setShowHint((v) => !v);
-                }}
-                style={({ pressed }) => [
-                  styles.hintBtn,
-                  showHint && styles.hintBtnOpen,
-                  pressed && { opacity: 0.82 },
-                ]}
-              >
-                <Lightbulb size={15} color={colors.goldText} strokeWidth={2.4} />
-                <Text style={styles.hintBtnText}>
-                  {showHint ? 'Hide hint' : 'Need a hint? (no penalty)'}
-                </Text>
-              </Pressable>
-              {showHint && (
-                <View style={styles.hintCard}>
-                  <Text style={styles.hintCardText}>{getQuestionHint(currentQ)}</Text>
-                </View>
+          {/* Calm "Need a Hint?" + Read Aloud Row */}
+          <View style={styles.hintWrap}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+              <SpeakButton
+                text={
+                  currentQ.kind === 'mcq'
+                    ? `${currentQ.prompt}. Options: ${currentQ.options.map((o, i) => `${LETTERS[i]}: ${o}`).join('. ')}`
+                    : currentQ.kind === 'spot_error'
+                    ? `${currentQ.prompt}. ${currentQ.sentenceWords.join(' ')}`
+                    : currentQ.prompt
+                }
+              />
+              {!submitted && (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    triggerTap(state.hapticsEnabled);
+                    setShowHint((v) => !v);
+                  }}
+                  style={({ pressed }) => [
+                    styles.hintBtn,
+                    showHint && styles.hintBtnOpen,
+                    pressed && { opacity: 0.82 },
+                  ]}
+                >
+                  <Lightbulb size={15} color={colors.goldText} strokeWidth={2.4} />
+                  <Text style={styles.hintBtnText}>
+                    {showHint ? 'Hide hint' : 'Need a hint?'}
+                  </Text>
+                </Pressable>
               )}
             </View>
-          )}
+            {!submitted && showHint && (
+              <View style={styles.hintCard}>
+                <Text style={styles.hintCardText}>{getQuestionHint(currentQ)}</Text>
+              </View>
+            )}
+          </View>
+
+          {/* Inline SVG Maths Diagram */}
+          {currentQ.diagram && <MathDiagram diagram={currentQ.diagram} />}
 
           {/* Optional Data Table */}
           {currentQ.table && (
@@ -671,6 +687,14 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.passageModalScroll}>
+            {passage && (
+              <View style={{ marginBottom: 14 }}>
+                <SpeakButton
+                  label="Listen to passage"
+                  text={`${passage.title}. ${passage.paragraphs.join(' ')}`}
+                />
+              </View>
+            )}
             {passage?.paragraphs.map((para, i) => (
               <Text key={i} style={styles.passageFullPara}>
                 {para}

@@ -45,7 +45,43 @@ export interface BaseQuestion {
     unit?: string;
     items: { label: string; value: number; color?: string }[];
   };
+  diagram?: MathDiagram;
 }
+
+export type MathDiagram =
+  | {
+      kind: 'fraction_bar';
+      total: number;
+      shaded: number;
+      label?: string;
+    }
+  | {
+      kind: 'clock';
+      hour: number; // 1-12
+      minute: number; // 0-59
+      caption?: string;
+    }
+  | {
+      kind: 'rectangle_dims';
+      widthLabel: string;
+      heightLabel: string;
+      caption?: string;
+    }
+  | {
+      kind: 'triangle_angles';
+      angleA: string;
+      angleB: string;
+      angleC: string;
+      caption?: string;
+    }
+  | {
+      kind: 'number_line';
+      min: number;
+      max: number;
+      step: number;
+      marker?: number;
+      markerLabel?: string;
+    };
 
 export interface McqQuestion extends BaseQuestion {
   kind: 'mcq';
