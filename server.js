@@ -66,17 +66,24 @@ app.get('/privacy', (_req, res) => {
 </html>`);
 });
 
-// Direct Android APK download (v2.0.0, versionCode 3 — arm64-v8a + armeabi-v7a)
+// Direct Android APK download (v2.0.0, versionCode 3 — streamed for Cloud Run >32 MB limit)
+const fs = require('fs');
 const apkPath = path.join(__dirname, 'downloads', 'WattleLearn-v2.apk');
 app.get('/download/WattleLearn-v2.apk', (_req, res) => {
+  if (!fs.existsSync(apkPath)) {
+    res.status(404).send('APK not found.');
+    return;
+  }
   res.setHeader('Content-Type', 'application/vnd.android.package-archive');
   res.setHeader('Content-Disposition', 'attachment; filename="WattleLearn-v2.apk"');
   res.setHeader('Cache-Control', 'no-cache');
-  res.sendFile(apkPath, (err) => {
-    if (err && !res.headersSent) {
-      res.status(404).send('APK not found.');
-    }
+  res.setHeader('X-Accel-Buffering', 'no');
+  const stream = fs.createReadStream(apkPath);
+  stream.on('error', () => {
+    if (!res.headersSent) res.status(500).end('Download failed.');
+    else res.end();
   });
+  stream.pipe(res);
 });
 
 app.get('/download', (_req, res) => {
