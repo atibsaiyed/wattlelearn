@@ -111,15 +111,15 @@ app.get('/download', (_req, res) => {
 </head>
 <body>
   <main>
-    <span class="pill">ANDROID APK &middot; v2.0.0 &middot; 44 MB</span>
-    <h1>WattleLearn V2</h1>
-    <p class="sub">100% Free &middot; Zero Ads &middot; 240+ NAPLAN Questions &middot; Works Offline</p>
+    <span class="pill">ANDROID APK &middot; v2.1.0 &middot; 44 MB</span>
+    <h1>WattleLearn V2.1</h1>
+    <p class="sub">100% Free &middot; Zero Ads &middot; 240+ NAPLAN Questions &middot; Parent Email Login</p>
     <a class="btn" href="/download/WattleLearn-v2.apk" download="WattleLearn-v2.apk">Download WattleLearn-v2.apk</a>
     <div class="steps">
       <strong>Quick 3-step install:</strong>
       <ol>
         <li>If Chrome asks <em>&ldquo;File might be harmful&rdquo;</em>, tap <strong>Download anyway</strong>.</li>
-        <li>Uninstall any older V1 WattleLearn app first (if installed).</li>
+        <li>Uninstall any older Expo-built V1 app first (v2.0.0 upgrades straight to v2.1.0!).</li>
         <li>Tap <strong>WattleLearn-v2.apk</strong> in Downloads &rarr; allow <strong>Install unknown apps</strong> &rarr; tap <strong>Install anyway</strong> if Play Protect asks.</li>
       </ol>
     </div>
