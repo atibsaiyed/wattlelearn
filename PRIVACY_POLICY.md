@@ -1,8 +1,8 @@
 # Privacy Policy — WattleLearn (Free NAPLAN Quest)
 
 **Effective Date:** December 29, 2026  
-**Developer:** *[Insert Your Name / Organisation Name]*  
-**Contact Email:** *[Insert Your Support Email]*
+**Developer:** Atib Saiyed (Independent Developer)  
+**Contact Email:** atibsaiyed2509@gmail.com
 
 WattleLearn is designed for Australian primary and secondary school students (Years 3, 5, 7, and 9) and their families. Protecting children’s privacy is our highest priority.
 
@@ -29,4 +29,4 @@ Account controls, resetting progress, and app information are protected behind a
 WattleLearn is an independent educational practice app and is not affiliated with, sponsored, or endorsed by the Australian Curriculum, Assessment and Reporting Authority (ACARA) or the official NAPLAN assessment program. All reading passages, writing prompts, study guides, and practice questions are 100% original.
 
 ## 6. Contact Us
-If you have any questions, privacy requests, or data deletion requests, please email us at *[Insert Your Support Email]*.
+If you have any questions, privacy requests, or data deletion requests, please email Atib Saiyed at **atibsaiyed2509@gmail.com**.
