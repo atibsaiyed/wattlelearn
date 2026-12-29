@@ -1,25 +1,43 @@
 {
   "expo": {
-    "name": "rooprep",
-    "slug": "rooprep",
+    "name": "RooPrep — Free NAPLAN Quest",
+    "slug": "rooprep-naplan",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "rooprep",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D7A6E"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "au.rooprep.naplanlearning",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "au.rooprep.naplanlearning",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0D7A6E",
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "name": "RooPrep — Free NAPLAN Learning App",
+      "shortName": "RooPrep",
+      "description": "Free, gamified, kid-safe NAPLAN practice app for Australian students in Years 3, 5, 7 and 9. Reading, Writing, Conventions of Language and Numeracy.",
+      "themeColor": "#0D7A6E",
+      "backgroundColor": "#FAF7F2",
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": ["expo-font"]
   }
 }
