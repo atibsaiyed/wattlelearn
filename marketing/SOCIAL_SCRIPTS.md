@@ -11,7 +11,7 @@ Ready-to-post copy tailored for **Australian parents, students, and teachers** a
 
 ### Script 1 — Year 5 Spelling Trap (Interactive Hook)
 - **Visual:** Screen-record a `spot_error` sentence on **WattleLearn** (`"Remember to keep your desk tidy and seperate your rubbish."`).
-- **Voiceover:** *"Only 1 in 3 Aussie kids catch this sneaky Year 5 spelling trap! Pause before I tap it… Found it? There’s a RAT in sep-A-RAT-e! Practise 160 free NAPLAN-style questions with zero ads at wattlelearn.cloud.run."*
+- **Voiceover:** *"Only 1 in 3 Aussie kids catch this sneaky Year 5 spelling trap! Pause before I tap it… Found it? There’s a RAT in sep-A-RAT-e! Practise 240 free NAPLAN-style questions with zero ads at wattlelearn.cloud.run."*
 
 ### Script 2 — Free vs \$30/Month Tutoring Apps
 - **Visual:** Split-text overlay: *"`IXL`: A$24.95/mo · Tutoring: A$80+/hr · `WattleLearn`: $0 forever."* Show the clean **HomeScreen**.
