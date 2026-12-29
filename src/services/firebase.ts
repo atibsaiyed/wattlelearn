@@ -3,6 +3,10 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  deleteUser,
   signOut as firebaseSignOut,
   onAuthStateChanged,
   User,
@@ -130,6 +134,75 @@ export async function signInWithGoogle(): Promise<SignInResult> {
       ok: false,
       errorMessage: err instanceof Error ? err.message : 'Unable to sign in right now.',
     };
+  }
+}
+
+function mapAuthError(err: any): string {
+  const code = err?.code ?? '';
+  switch (code) {
+    case 'auth/invalid-email':
+      return 'That email address doesn’t look valid.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Incorrect email or password. Please check and try again.';
+    case 'auth/email-already-in-use':
+      return 'An account already exists for that email. Try Sign In instead.';
+    case 'auth/weak-password':
+      return 'Please choose a password with at least 6 characters.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Please wait a minute and try again.';
+    case 'auth/network-request-failed':
+      return 'No internet connection right now. Your progress stays saved offline.';
+    case 'auth/requires-recent-login':
+      return 'For security, please sign out and sign back in before deleting your account.';
+    default:
+      return err instanceof Error ? err.message : 'Unable to complete request right now.';
+  }
+}
+
+export async function signInEmailAccount(
+  email: string,
+  password: string
+): Promise<SignInResult> {
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    return { ok: true, user: cred.user };
+  } catch (err: any) {
+    return { ok: false, errorMessage: mapAuthError(err) };
+  }
+}
+
+export async function signUpEmailAccount(
+  email: string,
+  password: string
+): Promise<SignInResult> {
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    return { ok: true, user: cred.user };
+  } catch (err: any) {
+    return { ok: false, errorMessage: mapAuthError(err) };
+  }
+}
+
+export async function sendParentPasswordReset(email: string): Promise<SignInResult> {
+  try {
+    await sendPasswordResetEmail(auth, email.trim());
+    return { ok: true };
+  } catch (err: any) {
+    return { ok: false, errorMessage: mapAuthError(err) };
+  }
+}
+
+export async function deleteParentAccount(user: User): Promise<SignInResult> {
+  try {
+    await clearCloudData(user);
+    await deleteUser(user);
+    return { ok: true };
+  } catch (err: any) {
+    return { ok: false, errorMessage: mapAuthError(err) };
   }
 }
 

@@ -41,8 +41,8 @@ export const YEAR_PROFILES: Record<YearLevel, YearProfile> = {
     ages: 'Ages 10–11',
     headline: 'Strong Foundations Quest',
     summary: 'Build fluency with persuasive paragraphs, apostrophes, speech marks, fractions, decimals, and timetables.',
-    highlightBadge: 'All 4 tests online',
-    writingFormat: '42 min online',
+    highlightBadge: 'Online (Paper 2028)',
+    writingFormat: '42 min online · paper from 2028',
     focusTopics: ['Apostrophes & speech marks', 'Inferring character feelings', 'Fractions & decimals', 'Persuasive reasons'],
   },
   7: {

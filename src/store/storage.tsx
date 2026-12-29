@@ -17,11 +17,15 @@ import {
 } from './progress';
 import {
   clearCloudData,
+  deleteParentAccount,
   loadCloudProgress,
   saveLearnerProfileToCloud,
   saveWritingDraftToCloud,
+  sendParentPasswordReset,
+  signInEmailAccount,
   signInWithGoogle,
   signOutAccount,
+  signUpEmailAccount,
   subscribeAuth,
   subscribeLearnerProfile,
   SignInResult,
@@ -53,6 +57,10 @@ interface ProgressContextValue {
   resetAllProgress: () => void;
   completeOnboarding: (year: YearLevel, name: string, dailyGoal?: number) => void;
   signIn: () => Promise<SignInResult>;
+  signInEmail: (email: string, password: string) => Promise<SignInResult>;
+  signUpEmail: (email: string, password: string) => Promise<SignInResult>;
+  sendResetEmail: (email: string) => Promise<SignInResult>;
+  deleteAccount: () => Promise<SignInResult>;
   signOut: () => Promise<void>;
 }
 
@@ -302,6 +310,43 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return res;
   }, []);
 
+  const signInEmail = useCallback(async (email: string, password: string) => {
+    const res = await signInEmailAccount(email, password);
+    if (!res.ok) {
+      setSync((s) => ({ ...s, error: res.errorMessage ?? null }));
+    } else {
+      setSync((s) => ({ ...s, error: null }));
+    }
+    return res;
+  }, []);
+
+  const signUpEmail = useCallback(async (email: string, password: string) => {
+    const res = await signUpEmailAccount(email, password);
+    if (!res.ok) {
+      setSync((s) => ({ ...s, error: res.errorMessage ?? null }));
+    } else {
+      setSync((s) => ({ ...s, error: null }));
+    }
+    return res;
+  }, []);
+
+  const sendResetEmail = useCallback(async (email: string) => {
+    return sendParentPasswordReset(email);
+  }, []);
+
+  const deleteAccount = useCallback(async (): Promise<SignInResult> => {
+    const user = userRef.current;
+    if (!user) {
+      return { ok: false, errorMessage: 'No signed-in account found.' };
+    }
+    const res = await deleteParentAccount(user);
+    if (res.ok) {
+      userRef.current = null;
+      persist(createInitialProgress(), false);
+    }
+    return res;
+  }, [persist]);
+
   const signOut = useCallback(async () => {
     await signOutAccount();
   }, []);
@@ -321,6 +366,10 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         resetAllProgress,
         completeOnboarding,
         signIn,
+        signInEmail,
+        signUpEmail,
+        sendResetEmail,
+        deleteAccount,
         signOut,
       }}
     >

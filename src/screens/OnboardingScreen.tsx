@@ -31,6 +31,7 @@ import { BotanicalBackdrop } from '../components/BotanicalBackdrop';
 import { AnimatedMascot } from '../components/AnimatedMascot';
 import { FadeSlideIn } from '../components/FadeSlideIn';
 import { ParentalGate } from '../components/ParentalGate';
+import { ParentAuthCard } from '../components/ParentAuthCard';
 import { ConfettiBurst } from '../components/ConfettiBurst';
 import { triggerTap } from '../utils/haptics';
 
@@ -52,12 +53,13 @@ const YEAR_AGES: Record<YearLevel, string> = {
 };
 
 export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
-  const { sync, signIn, state } = useProgress();
+  const { sync, state } = useProgress();
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [year, setYear] = useState<YearLevel>(5);
   const [name, setName] = useState('');
   const [dailyGoal, setDailyGoal] = useState(8);
   const [showParentGate, setShowParentGate] = useState(false);
+  const [gateUnlocked, setGateUnlocked] = useState(false);
   const [gatePurpose, setGatePurpose] = useState<'login' | 'return'>('login');
   const [parentNotice, setParentNotice] = useState<string | null>(null);
 
@@ -71,43 +73,41 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
 
   const handleParentLoginClick = (purpose: 'login' | 'return') => {
     setGatePurpose(purpose);
+    setGateUnlocked(false);
     setShowParentGate(true);
-  };
-
-  const handleGatePassed = async () => {
-    setShowParentGate(false);
-    if (Platform.OS !== 'web') {
-      setParentNotice(
-        'Parent Google Sign-In sync is currently available on the web app (wattlelearn.cloud.run). On mobile, all progress saves safely offline on this device.'
-      );
-      return;
-    }
-    const res = await signIn();
-    if (res.ok) {
-      setParentNotice('Signed in! Progress will back up automatically across devices.');
-      if (gatePurpose === 'return') {
-        onComplete(year, name, dailyGoal);
-      }
-    } else if (res.errorMessage) {
-      setParentNotice(res.errorMessage);
-    }
   };
 
   if (showParentGate) {
     return (
       <View style={styles.screen}>
         <BotanicalBackdrop variant="cream" height={260} />
-        <ScrollView contentContainerStyle={styles.gateScroll}>
+        <ScrollView contentContainerStyle={styles.gateScroll} keyboardShouldPersistTaps="handled">
           <View style={styles.inner}>
             <Pressable
-              onPress={() => setShowParentGate(false)}
+              onPress={() => {
+                setShowParentGate(false);
+                setGateUnlocked(false);
+              }}
               style={styles.backPill}
               accessibilityRole="button"
             >
               <ArrowLeft size={16} color={colors.inkSoft} />
               <Text style={styles.backPillText}>Back</Text>
             </Pressable>
-            <ParentalGate onUnlocked={() => void handleGatePassed()} />
+            {!gateUnlocked ? (
+              <ParentalGate onUnlocked={() => setGateUnlocked(true)} />
+            ) : (
+              <ParentAuthCard
+                onAuthenticated={() => {
+                  setShowParentGate(false);
+                  setGateUnlocked(false);
+                  setParentNotice('Signed in! Progress will back up automatically across devices.');
+                  if (gatePurpose === 'return') {
+                    onComplete(year, name, dailyGoal);
+                  }
+                }}
+              />
+            )}
           </View>
         </ScrollView>
       </View>
@@ -309,7 +309,6 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
                 <Text style={styles.previewTitle}>{profile.headline}</Text>
                 <Text style={styles.previewBody}>
                   Writing: <Text style={styles.bold}>{profile.writingFormat}</Text>
-                  {year === 5 ? ' (returns to pen & paper in 2028!)' : ''}
                 </Text>
                 <Text style={styles.previewBody}>
                   Numeracy:{' '}

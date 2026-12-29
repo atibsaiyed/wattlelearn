@@ -43,7 +43,7 @@ interface ResultState {
   newlyUnlocked: string[];
 }
 
-const RooPrepShell: React.FC<{ fontsReady: boolean }> = ({ fontsReady }) => {
+const WattleLearnShell: React.FC<{ fontsReady: boolean }> = ({ fontsReady }) => {
   const { state, loaded, completeSession, completeOnboarding } = useProgress();
   const [activeTab, setActiveTab] = useState<TabRoute>('home');
   const [activeQuiz, setActiveQuiz] = useState<QuizSessionConfig | null>(null);
@@ -190,7 +190,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ProgressProvider>
-        <RooPrepShell fontsReady={fontsLoaded} />
+        <WattleLearnShell fontsReady={fontsLoaded} />
       </ProgressProvider>
     </SafeAreaProvider>
   );
