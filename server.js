@@ -66,6 +66,62 @@ app.get('/privacy', (_req, res) => {
 </html>`);
 });
 
+// Direct Android APK download (v2.0.0, versionCode 3 — arm64-v8a + armeabi-v7a)
+const apkPath = path.join(__dirname, 'downloads', 'WattleLearn-v2.apk');
+app.get('/download/WattleLearn-v2.apk', (_req, res) => {
+  res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+  res.setHeader('Content-Disposition', 'attachment; filename="WattleLearn-v2.apk"');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(apkPath, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).send('APK not found.');
+    }
+  });
+});
+
+app.get('/download', (_req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Download WattleLearn V2 (Android APK)</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #FAF7F2; color: #1C2426; line-height: 1.6; }
+    main { max-width: 520px; margin: 36px auto; background: #FFFFFF; border: 1.5px solid #E8E1D3; border-radius: 24px; padding: 32px 24px; box-shadow: 0 10px 30px rgba(28,36,38,0.08); text-align: center; }
+    h1 { color: #095950; margin: 8px 0 6px; font-size: 28px; }
+    .pill { display: inline-block; background: #FFF5DA; color: #8A5B00; font-weight: 800; font-size: 12px; padding: 5px 14px; border-radius: 999px; border: 1px solid #F2CF7E; }
+    .sub { color: #49565A; font-size: 15px; margin: 6px 0 22px; }
+    .btn { display: block; background: #F0A500; color: #1C2426; text-decoration: none; font-weight: 800; font-size: 17px; padding: 16px 20px; border-radius: 16px; border-bottom: 4px solid #C28200; }
+    .btn:active { transform: translateY(2px); }
+    .steps { text-align: left; background: #FAF7F2; border: 1.5px solid #E8E1D3; border-radius: 16px; padding: 16px 18px; margin-top: 22px; font-size: 14px; color: #49565A; }
+    .steps ol { margin: 8px 0 0; padding-left: 20px; }
+    .steps li { margin-bottom: 6px; }
+    .web { display: inline-block; margin-top: 18px; color: #0D7A6E; font-weight: 700; font-size: 14px; text-decoration: none; }
+    @media (max-width: 560px) { main { margin: 16px; padding: 26px 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="pill">ANDROID APK &middot; v2.0.0 &middot; 44 MB</span>
+    <h1>WattleLearn V2</h1>
+    <p class="sub">100% Free &middot; Zero Ads &middot; 240+ NAPLAN Questions &middot; Works Offline</p>
+    <a class="btn" href="/download/WattleLearn-v2.apk" download="WattleLearn-v2.apk">Download WattleLearn-v2.apk</a>
+    <div class="steps">
+      <strong>Quick 3-step install:</strong>
+      <ol>
+        <li>If Chrome asks <em>&ldquo;File might be harmful&rdquo;</em>, tap <strong>Download anyway</strong>.</li>
+        <li>Uninstall any older V1 WattleLearn app first (if installed).</li>
+        <li>Tap <strong>WattleLearn-v2.apk</strong> in Downloads &rarr; allow <strong>Install unknown apps</strong> &rarr; tap <strong>Install anyway</strong> if Play Protect asks.</li>
+      </ol>
+    </div>
+    <a class="web" href="/">Or open the instant web version &rarr;</a>
+  </main>
+</body>
+</html>`);
+});
+
 // Serve hashed Expo web assets cleanly with caching
 app.use(
   express.static(distDir, {
