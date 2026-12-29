@@ -13,24 +13,34 @@ interface BrandSplashProps {
 /**
  * Handcrafted animated launch reveal — gives WattleLearn a joyful, real-app opening
  * ("100% Free Aussie NAPLAN Learning") instead of a blank loading spinner.
+ * Uses refs for ready/minDone so dismiss never hits a stale React closure,
+ * plus a hard safety timeout so it can never block the app.
  */
 export const BrandSplash: React.FC<BrandSplashProps> = ({ ready, onFinished }) => {
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const logoScale = useRef(new Animated.Value(0.84)).current;
   const barWidth = useRef(new Animated.Value(0)).current;
   const containerOpacity = useRef(new Animated.Value(1)).current;
-  const minDone = useRef(false);
-  const dismissed = useRef(false);
+
+  const readyRef = useRef(ready);
+  const minDoneRef = useRef(false);
+  const dismissedRef = useRef(false);
+  const onFinishedRef = useRef(onFinished);
+
+  readyRef.current = ready;
+  onFinishedRef.current = onFinished;
 
   const tryDismiss = () => {
-    if (dismissed.current || !minDone.current || !ready) return;
-    dismissed.current = true;
+    if (dismissedRef.current || !minDoneRef.current || !readyRef.current) return;
+    dismissedRef.current = true;
     Animated.timing(containerOpacity, {
       toValue: 0,
-      duration: 320,
+      duration: 280,
       easing: Easing.out(Easing.quad),
       useNativeDriver: true,
-    }).start(() => onFinished());
+    }).start(() => onFinishedRef.current());
+    // Hard safety unmount in case an animation callback is skipped on web/background tab
+    setTimeout(() => onFinishedRef.current(), 380);
   };
 
   useEffect(() => {
@@ -56,21 +66,26 @@ export const BrandSplash: React.FC<BrandSplashProps> = ({ ready, onFinished }) =
     ]).start();
 
     const t = setTimeout(() => {
-      minDone.current = true;
+      minDoneRef.current = true;
       tryDismiss();
     }, 1150);
+
     return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
+    readyRef.current = ready;
     if (ready) {
       tryDismiss();
     }
   }, [ready]);
 
   return (
-    <Animated.View style={[styles.wrap, { opacity: containerOpacity }]}>
-      <BotanicalBackdrop variant="teal" height={920} />
+    <Animated.View
+      style={[styles.wrap, { opacity: containerOpacity }]}
+      pointerEvents={ready && minDoneRef.current ? 'none' : 'auto'}
+    >
+      <BotanicalBackdrop variant="teal" height={960} />
 
       <Animated.View
         style={[

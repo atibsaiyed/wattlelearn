@@ -82,8 +82,8 @@ export const BotanicalBackdrop: React.FC<BotanicalBackdropProps> = ({
         <Rect x="0" y="0" width="420" height="240" fill={`url(#grad-${variant})`} />
 
         {/* Soft sunlit orb */}
-        <Circle cx="355" cy="48" r="68" fill={palette.blossom} fillOpacity="0.16" />
-        <Circle cx="355" cy="48" r="38" fill={palette.blossom} fillOpacity="0.18" />
+        <Circle cx="315" cy="56" r="58" fill={palette.blossom} fillOpacity="0.16" />
+        <Circle cx="315" cy="56" r="32" fill={palette.blossom} fillOpacity="0.2" />
 
         {/* Gentle distant rolling hill */}
         <Path
@@ -99,40 +99,40 @@ export const BotanicalBackdrop: React.FC<BotanicalBackdropProps> = ({
 
         {/* Stylised eucalyptus branch left */}
         <Path
-          d="M-8 145 Q 34 115, 72 86"
+          d="M110 150 Q 138 118, 168 88"
           stroke={palette.leaf}
           strokeWidth="2.5"
-          strokeOpacity="0.35"
+          strokeOpacity="0.32"
           fill="none"
           strokeLinecap="round"
         />
         <Path
-          d="M22 122 C 8 106, 12 86, 28 84 C 36 100, 34 114, 22 122 Z"
+          d="M132 126 C 118 110, 122 92, 138 90 C 145 106, 142 118, 132 126 Z"
           fill={palette.leafSoft}
-          fillOpacity="0.26"
+          fillOpacity="0.28"
         />
         <Path
-          d="M44 106 C 34 86, 42 66, 56 68 C 60 86, 56 98, 44 106 Z"
+          d="M150 108 C 140 88, 148 70, 162 72 C 166 90, 160 102, 150 108 Z"
           fill={palette.leafSoft}
-          fillOpacity="0.22"
+          fillOpacity="0.24"
         />
         <Path
-          d="M36 116 C 52 110, 68 118, 66 132 C 50 134, 42 128, 36 116 Z"
+          d="M142 120 C 158 114, 174 122, 170 136 C 156 138, 148 132, 142 120 Z"
           fill={palette.leaf}
           fillOpacity="0.22"
         />
 
         {/* Wattle blossom cluster top right */}
-        <Circle cx="368" cy="112" r="6" fill={palette.blossom} fillOpacity="0.45" />
-        <Circle cx="382" cy="120" r="5" fill={palette.blossom} fillOpacity="0.38" />
-        <Circle cx="376" cy="102" r="4.5" fill={palette.blossom} fillOpacity="0.42" />
-        <Circle cx="358" cy="124" r="4" fill={palette.blossom} fillOpacity="0.35" />
-        <Circle cx="390" cy="108" r="3.5" fill={palette.blossom} fillOpacity="0.32" />
+        <Circle cx="288" cy="108" r="6" fill={palette.blossom} fillOpacity="0.48" />
+        <Circle cx="301" cy="116" r="5" fill={palette.blossom} fillOpacity="0.4" />
+        <Circle cx="296" cy="98" r="4.5" fill={palette.blossom} fillOpacity="0.44" />
+        <Circle cx="278" cy="120" r="4" fill={palette.blossom} fillOpacity="0.36" />
+        <Circle cx="309" cy="104" r="3.5" fill={palette.blossom} fillOpacity="0.34" />
 
         {/* Subtle sparkle dots */}
-        <Circle cx="110" cy="36" r="2.5" fill="#FFFFFF" fillOpacity="0.38" />
-        <Circle cx="268" cy="52" r="2" fill="#FFFFFF" fillOpacity="0.32" />
-        <Circle cx="195" cy="24" r="1.8" fill="#FFFFFF" fillOpacity="0.28" />
+        <Circle cx="155" cy="40" r="2.8" fill="#FFFFFF" fillOpacity="0.42" />
+        <Circle cx="268" cy="52" r="2.2" fill="#FFFFFF" fillOpacity="0.35" />
+        <Circle cx="205" cy="24" r="2" fill="#FFFFFF" fillOpacity="0.3" />
       </Svg>
     </View>
   );
