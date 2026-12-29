@@ -124,7 +124,7 @@ export const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }
       <ConfettiBurst active={step === 3} />
 
       <ScrollView
-        style={{ flex: 1 }}
+        style={{ flex: 1, zIndex: 2 }}
         contentContainerStyle={[
           styles.content,
           step === 0 && { justifyContent: 'space-between', paddingTop: 28 },

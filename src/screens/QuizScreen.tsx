@@ -1192,11 +1192,13 @@ const styles = StyleSheet.create({
   bottomTray: {
     backgroundColor: colors.surface,
     borderTopWidth: 1.5,
-    borderTopColor: colors.border,
+    borderTopColor: colors.borderStrong,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     alignItems: 'center',
+    zIndex: 10,
+    ...shadows.floating,
   },
   bottomInner: {
     width: '100%',

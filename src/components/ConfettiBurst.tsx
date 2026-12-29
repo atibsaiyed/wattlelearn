@@ -39,7 +39,7 @@ export const ConfettiBurst: React.FC<ConfettiBurstProps> = ({ active }) => {
   const height = Dimensions.get('window').height;
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: 0 }]}>
       {anims.map((p, idx) => {
         const translateY = p.progress.interpolate({
           inputRange: [0, 1],

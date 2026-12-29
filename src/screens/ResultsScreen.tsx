@@ -63,11 +63,15 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       <BotanicalBackdrop variant={celebrate ? 'gold' : 'cream'} height={280} />
       <ConfettiBurst active={celebrate} />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={{ flex: 1, zIndex: 2 }}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.inner}>
           <FadeSlideIn delay={0}>
             <AnimatedMascot
-              size={112}
+              size={96}
               mood={celebrate ? 'celebrate' : 'idle'}
               ringColor={celebrate ? colors.gold : colors.teal}
               haloColor={celebrate ? 'rgba(240,165,0,0.2)' : 'rgba(13,122,110,0.14)'}
@@ -184,8 +188,8 @@ const styles = StyleSheet.create({
   content: {
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: 32,
-    paddingBottom: 40,
+    paddingTop: 20,
+    paddingBottom: 32,
   },
   inner: {
     width: '100%',
@@ -194,19 +198,19 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: fonts.bodyExtra,
-    fontSize: 12.5,
+    fontSize: 12,
     color: colors.tealDark,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    marginTop: 12,
+    marginTop: 8,
   },
   title: {
     fontFamily: fonts.display,
-    fontSize: 32,
+    fontSize: 29,
     color: colors.ink,
     textAlign: 'center',
     marginTop: 2,
-    marginBottom: 16,
+    marginBottom: 12,
   },
   scoreCard: {
     width: '100%',
@@ -214,8 +218,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     borderWidth: 1.5,
     borderColor: colors.border,
-    padding: spacing.lg,
-    marginBottom: 16,
+    padding: spacing.md,
+    marginBottom: 12,
     ...shadows.floating,
   },
   ringRow: {
