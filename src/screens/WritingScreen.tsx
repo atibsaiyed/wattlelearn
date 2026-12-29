@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   Clock,
   Feather,
+  Keyboard,
+  NotebookPen,
   Pause,
   Play,
   RotateCcw,
@@ -26,6 +28,7 @@ import { TactileButton } from '../components/TactileButton';
 import { triggerSuccess, triggerTap } from '../utils/haptics';
 
 type StudioPhase = 'plan' | 'write' | 'edit';
+type WritingMode = 'digital' | 'paper';
 
 const PHASE_META: Record<StudioPhase, { label: string; mins: number; hint: string }> = {
   plan: { label: 'Plan', mins: 5, hint: 'Jot ideas, characters, or 3 strong arguments.' },
@@ -43,17 +46,20 @@ export const WritingScreen: React.FC = () => {
 
   const [activePrompt, setActivePrompt] = useState<WritingPrompt | null>(null);
   const [phase, setPhase] = useState<StudioPhase>('plan');
+  const [writingMode, setWritingMode] = useState<WritingMode>(state.year === 3 ? 'paper' : 'digital');
   const [secondsLeft, setSecondsLeft] = useState(5 * 60);
   const [running, setRunning] = useState(false);
   const [planText, setPlanText] = useState('');
   const [draftText, setDraftText] = useState('');
+  const [paperChecks, setPaperChecks] = useState<Record<string, boolean>>({});
   const [selfScores, setSelfScores] = useState<Record<string, number>>({});
   const [savedNotice, setSavedNotice] = useState('');
 
   useEffect(() => {
     setActivePrompt(null);
     setRunning(false);
-  }, [band]);
+    setWritingMode(state.year === 3 ? 'paper' : 'digital');
+  }, [band, state.year]);
 
   useEffect(() => {
     if (!running || secondsLeft <= 0) return;
@@ -73,10 +79,12 @@ export const WritingScreen: React.FC = () => {
     triggerTap(state.hapticsEnabled);
     setActivePrompt(prompt);
     setPhase('plan');
+    setWritingMode(state.year === 3 ? 'paper' : 'digital');
     setSecondsLeft(PHASE_META.plan.mins * 60);
     setRunning(false);
     setPlanText('');
     setDraftText('');
+    setPaperChecks({});
     setSelfScores({});
     setSavedNotice('');
   };
@@ -196,15 +204,18 @@ export const WritingScreen: React.FC = () => {
       : 'Jot your orientation, characters, complication & resolution.';
 
   const handleSave = () => {
+    const isPaper = writingMode === 'paper';
     const draft: SavedWritingDraft = {
-      id: `draft-${activePrompt.id}-${state.year}`,
+      id: `draft-${activePrompt.id}-${state.year}-${isPaper ? 'paper' : 'digital'}`,
       promptId: activePrompt.id,
       year: state.year,
       genre: activePrompt.genre,
-      title: activePrompt.title,
+      title: isPaper ? `[Paper] ${activePrompt.title}` : activePrompt.title,
       planText,
-      draftText,
-      wordCount,
+      draftText: isPaper
+        ? draftText || '(Completed handwritten response on paper)'
+        : draftText,
+      wordCount: isPaper && !draftText.trim() ? 0 : wordCount,
       selfScores,
       totalScore,
       maxPossible,
@@ -212,8 +223,26 @@ export const WritingScreen: React.FC = () => {
     };
     const res = saveDraft(draft);
     triggerSuccess(state.hapticsEnabled);
-    setSavedNotice(`Saved! +${res.xpEarned} XP earned.`);
+    setSavedNotice(`Saved${isPaper ? ' (Paper Mode)' : ''}! +${res.xpEarned} XP earned.`);
     setTimeout(() => setSavedNotice(''), 3500);
+  };
+
+  const PAPER_STEPS: Record<StudioPhase, string[]> = {
+    plan: [
+      'Write a 3-box plan in your notebook (Beginning / Reasons, Middle, Ending).',
+      'Jot 4–5 strong vocabulary words you want to use.',
+      'Pick one clear point of view (if Persuasive).',
+    ],
+    write: [
+      'Keep steady spacing and clear handwriting you can read back easily.',
+      'Skip a line or indent when starting every new paragraph.',
+      `Aim calmly for around ${target.min}–${target.max} words before the edit bell.`,
+    ],
+    edit: [
+      'Circle tricky Australian spellings and double-check them.',
+      'Verify capital letters, full stops, commas, apostrophes & speech marks.',
+      'Upgrade 2 plain words (like “big” or “good”) to stronger verbs or adjectives!',
+    ],
   };
 
   return (
@@ -234,6 +263,61 @@ export const WritingScreen: React.FC = () => {
             </Text>
           </View>
         </View>
+
+        {/* Hybrid Paper + Digital Toggle */}
+        <View style={styles.modeToggleWrap}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setWritingMode('paper')}
+            style={[
+              styles.modeBtn,
+              writingMode === 'paper' && styles.modeBtnActive,
+            ]}
+          >
+            <NotebookPen
+              size={16}
+              color={writingMode === 'paper' ? '#FFFFFF' : colors.inkSoft}
+            />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.modeBtnText,
+                writingMode === 'paper' && styles.modeBtnTextActive,
+              ]}
+            >
+              Write on Paper
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setWritingMode('digital')}
+            style={[
+              styles.modeBtn,
+              writingMode === 'digital' && styles.modeBtnActive,
+            ]}
+          >
+            <Keyboard
+              size={16}
+              color={writingMode === 'digital' ? '#FFFFFF' : colors.inkSoft}
+            />
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.modeBtnText,
+                writingMode === 'digital' && styles.modeBtnTextActive,
+              ]}
+            >
+              Type Digital
+            </Text>
+          </Pressable>
+        </View>
+        {state.year <= 5 && (
+          <Text style={styles.paperTipNote}>
+            {state.year === 3
+              ? 'Year 3 NAPLAN Writing is on pen & paper — Paper Mode is pre-selected!'
+              : 'Tip: Paper Mode builds handwriting stamina too (Year 5 Writing returns to paper from 2028!).'}
+          </Text>
+        )}
 
         {/* Prompt Stimulus */}
         <View style={styles.stimCard}>
@@ -298,8 +382,51 @@ export const WritingScreen: React.FC = () => {
           </Text>
         </View>
 
-        {/* Plan Scratchpad or Draft Editor */}
-        {phase === 'plan' ? (
+        {/* Paper Handwriting Guide OR Digital Editor */}
+        {writingMode === 'paper' ? (
+          <View style={styles.paperCard}>
+            <View style={styles.paperHead}>
+              <NotebookPen size={18} color={colors.tealDark} />
+              <Text style={styles.editorLabel}>
+                Notebook Checklist — {PHASE_META[phase].label} Phase
+              </Text>
+            </View>
+            <Text style={styles.paperDesc}>
+              Grab a pen and lined paper, prop this screen beside you for the quiet timer, and tick each step as you go:
+            </Text>
+            <View style={styles.paperLinesWrap}>
+              {PAPER_STEPS[phase].map((step, i) => {
+                const key = `${phase}-${i}`;
+                const checked = Boolean(paperChecks[key]);
+                return (
+                  <Pressable
+                    key={key}
+                    accessibilityRole="button"
+                    onPress={() =>
+                      setPaperChecks((prev) => ({ ...prev, [key]: !prev[key] }))
+                    }
+                    style={[styles.paperCheckRow, checked && styles.paperCheckRowDone]}
+                  >
+                    <View style={[styles.paperCheckBox, checked && styles.paperCheckBoxDone]}>
+                      {checked ? <CheckCircle2 size={15} color="#FFFFFF" /> : null}
+                    </View>
+                    <Text style={[styles.paperCheckText, checked && { textDecorationLine: 'line-through', color: colors.inkMuted }]}>
+                      {step}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.paperOptionalLbl}>Optional quick summary note (not required):</Text>
+            <TextInput
+              value={draftText}
+              onChangeText={setDraftText}
+              placeholder="e.g. Finished 2 pages on lined paper — enjoyed the ending!"
+              placeholderTextColor={colors.inkMuted}
+              style={[styles.textArea, { minHeight: 54 }]}
+            />
+          </View>
+        ) : phase === 'plan' ? (
           <View style={styles.editorCard}>
             <Text style={styles.editorLabel}>Planning Scratchpad (not marked)</Text>
             {activePrompt.scaffoldingTips.map((tip, i) => (
@@ -773,5 +900,108 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyExtra,
     fontSize: 14,
     color: colors.successDark,
+  },
+  modeToggleWrap: {
+    flexDirection: 'row',
+    gap: 8,
+    backgroundColor: colors.bgElevated,
+    borderRadius: radius.lg,
+    padding: 4,
+    marginBottom: 8,
+  },
+  modeBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: radius.md,
+  },
+  modeBtnActive: {
+    backgroundColor: colors.teal,
+  },
+  modeBtnText: {
+    fontFamily: fonts.bodyExtra,
+    fontSize: 13.5,
+    color: colors.inkSoft,
+  },
+  modeBtnTextActive: {
+    color: '#FFFFFF',
+  },
+  paperTipNote: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 12,
+    color: colors.tealDark,
+    textAlign: 'center',
+    marginBottom: spacing.md,
+  },
+  paperCard: {
+    backgroundColor: '#FFFDF7',
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    borderColor: '#D6E4E1',
+    borderLeftWidth: 4,
+    borderLeftColor: colors.teal,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
+    ...shadows.card,
+  },
+  paperHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 4,
+  },
+  paperDesc: {
+    fontFamily: fonts.body,
+    fontSize: 13.5,
+    color: colors.inkSoft,
+    lineHeight: 19,
+    marginBottom: 12,
+  },
+  paperLinesWrap: {
+    gap: 8,
+    marginBottom: 12,
+  },
+  paperCheckRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    backgroundColor: colors.bg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 10,
+  },
+  paperCheckRowDone: {
+    backgroundColor: colors.successLight,
+    borderColor: '#B9E2CC',
+  },
+  paperCheckBox: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  paperCheckBoxDone: {
+    backgroundColor: colors.success,
+    borderColor: colors.successDark,
+  },
+  paperCheckText: {
+    flex: 1,
+    fontFamily: fonts.bodySemi,
+    fontSize: 13.5,
+    color: colors.ink,
+    lineHeight: 19,
+  },
+  paperOptionalLbl: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 12,
+    color: colors.inkMuted,
   },
 });

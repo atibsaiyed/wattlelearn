@@ -1,10 +1,15 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Flame, RotateCcw, Star, Trophy } from 'lucide-react-native';
+import { CheckCircle2, Compass, Flame, RotateCcw, Star, Target, Trophy } from 'lucide-react-native';
 import { useProgress } from '../store/storage';
 import { DOMAIN_INFO, PROFICIENCY_META, getXpLevel } from '../data/naplanMeta';
+import { ALL_QUESTIONS } from '../data';
 import { BADGES } from '../data/badges';
-import { getDomainProficiency, getOverallYearAccuracy } from '../store/progress';
+import {
+  getDomainProficiency,
+  getOverallYearAccuracy,
+  getYearTopicInsights,
+} from '../store/progress';
 import { QuizDomain, QuizSessionConfig } from '../types';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../theme/tokens';
 import { ProficiencyPill } from '../components/ProficiencyPill';
@@ -20,6 +25,7 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ onStartQuiz }) =
   const { state } = useProgress();
   const lvl = getXpLevel(state.xp);
   const overall = getOverallYearAccuracy(state, state.year);
+  const insights = getYearTopicInsights(state, state.year, ALL_QUESTIONS);
 
   return (
     <ScrollView
@@ -65,6 +71,76 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ onStartQuiz }) =
             <View style={styles.track}>
               <View style={[styles.fill, { width: `${Math.round(lvl.progress * 100)}%` }]} />
             </View>
+          </View>
+        </View>
+
+        {/* Actionable Parent & Student Calm Focus Plan */}
+        <Text style={styles.sectionTitle}>Calm Weekly Focus Plan</Text>
+        <View style={styles.planCard}>
+          {(insights.strengths.length > 0 || insights.focusTopics.length > 0) && (
+            <View style={styles.insightCols}>
+              {insights.strengths.length > 0 && (
+                <View style={styles.insightBoxGood}>
+                  <View style={styles.insightHead}>
+                    <CheckCircle2 size={15} color={colors.successDark} />
+                    <Text style={[styles.insightHeadTxt, { color: colors.successDark }]}>
+                      Top Strengths
+                    </Text>
+                  </View>
+                  {insights.strengths.map((s) => (
+                    <Text key={`${s.domain}-${s.topic}`} style={styles.insightItem}>
+                      • {s.topic} ({DOMAIN_INFO[s.domain].shortName})
+                    </Text>
+                  ))}
+                </View>
+              )}
+
+              {insights.focusTopics.length > 0 && (
+                <View style={styles.insightBoxFocus}>
+                  <View style={styles.insightHead}>
+                    <Target size={15} color={colors.conventionsDark} />
+                    <Text style={[styles.insightHeadTxt, { color: colors.conventionsDark }]}>
+                      Focus This Week
+                    </Text>
+                  </View>
+                  {insights.focusTopics.map((f) => (
+                    <Pressable
+                      key={`${f.domain}-${f.topic}`}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        onStartQuiz({
+                          mode: 'mistakes',
+                          domain: f.domain,
+                          year: state.year,
+                          title: `Practise ${f.topic}`,
+                          questionIds: f.questionIds,
+                        })
+                      }
+                      style={styles.focusChip}
+                    >
+                      <Text style={styles.focusChipTxt}>
+                        {f.topic} · Tap to practise →
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
+
+          <View style={styles.planSteps}>
+            {insights.weeklyPlan.map((step, i) => (
+              <View key={i} style={styles.planStepRow}>
+                <View style={styles.planStepNum}>
+                  <Text style={styles.planStepNumTxt}>{i + 1}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.planStepTitle}>{step.title}</Text>
+                  <Text style={styles.planStepDetail}>{step.detail}</Text>
+                </View>
+                <Compass size={16} color={colors.teal} />
+              </View>
+            ))}
           </View>
         </View>
 
@@ -395,5 +471,92 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemi,
     fontSize: 12.5,
     color: colors.inkMuted,
+  },
+  planCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: spacing.xl,
+    gap: 12,
+    ...shadows.card,
+  },
+  insightCols: {
+    gap: 10,
+  },
+  insightBoxGood: {
+    backgroundColor: colors.successLight,
+    borderRadius: radius.lg,
+    padding: 12,
+    gap: 4,
+  },
+  insightBoxFocus: {
+    backgroundColor: colors.conventionsLight,
+    borderRadius: radius.lg,
+    padding: 12,
+    gap: 6,
+  },
+  insightHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  insightHeadTxt: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 13.5,
+  },
+  insightItem: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  focusChip: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#F3C5CD',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  focusChipTxt: {
+    fontFamily: fonts.bodyExtra,
+    fontSize: 12.5,
+    color: colors.conventionsDark,
+  },
+  planSteps: {
+    gap: 10,
+  },
+  planStepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: colors.bg,
+    borderRadius: radius.lg,
+    padding: 11,
+  },
+  planStepNum: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.tealLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  planStepNumTxt: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 13,
+    color: colors.tealDark,
+  },
+  planStepTitle: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 14,
+    color: colors.ink,
+  },
+  planStepDetail: {
+    fontFamily: fonts.body,
+    fontSize: 12.5,
+    color: colors.inkSoft,
+    lineHeight: 17,
   },
 });

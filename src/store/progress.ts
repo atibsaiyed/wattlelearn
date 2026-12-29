@@ -258,3 +258,100 @@ export function getOverallYearAccuracy(state: ProgressState, year: YearLevel): {
   const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
   return { answered, correct, pct };
 }
+
+export interface TopicInsight {
+  topic: string;
+  domain: QuizDomain;
+  mastered: number;
+  missed: number;
+  questionIds: string[];
+}
+
+export interface YearInsights {
+  strengths: TopicInsight[];
+  focusTopics: TopicInsight[];
+  weeklyPlan: { title: string; detail: string; domain: QuizDomain | 'writing' }[];
+}
+
+/**
+ * Computes actionable Strengths, Focus Topics, and a calm 10-min weekly prep plan
+ * purely from masteredIds + mistakeIds + question metadata (no extra DB schema needed).
+ */
+export function getYearTopicInsights(
+  state: ProgressState,
+  year: YearLevel,
+  questions: { id: string; year: YearLevel; domain: QuizDomain; topic: string }[]
+): YearInsights {
+  const masteredSet = new Set(state.masteredIds);
+  const mistakeSet = new Set(state.mistakeIds);
+  const byKey = new Map<string, TopicInsight>();
+
+  for (const q of questions) {
+    if (q.year !== year) continue;
+    const isMastered = masteredSet.has(q.id);
+    const isMissed = mistakeSet.has(q.id);
+    if (!isMastered && !isMissed) continue;
+
+    const key = `${q.domain}::${q.topic}`;
+    const existing = byKey.get(key) ?? {
+      topic: q.topic,
+      domain: q.domain,
+      mastered: 0,
+      missed: 0,
+      questionIds: [],
+    };
+    if (isMastered) existing.mastered += 1;
+    if (isMissed) {
+      existing.missed += 1;
+      existing.questionIds.push(q.id);
+    }
+    byKey.set(key, existing);
+  }
+
+  const all = Array.from(byKey.values());
+  const focusTopics = all
+    .filter((t) => t.missed > 0)
+    .sort((a, b) => b.missed - a.missed || a.mastered - b.mastered)
+    .slice(0, 3);
+
+  const strengths = all
+    .filter((t) => t.mastered > 0 && t.missed === 0)
+    .sort((a, b) => b.mastered - a.mastered)
+    .slice(0, 3);
+
+  const weeklyPlan: YearInsights['weeklyPlan'] = [];
+  if (focusTopics.length > 0) {
+    weeklyPlan.push({
+      title: `Revisit ${focusTopics[0].topic}`,
+      detail: 'Use “Need a hint?” before guessing — aim for calm understanding.',
+      domain: focusTopics[0].domain,
+    });
+  } else {
+    weeklyPlan.push({
+      title: 'Start with a 5-min Daily Quest',
+      detail: 'A short mixed run helps spot which skills feel easy and which need a boost.',
+      domain: 'numeracy',
+    });
+  }
+
+  const paperNote =
+    year === 3
+      ? 'Practise 1 handwritten story on paper with the 5 / 30 / 5 timer.'
+      : year === 5
+      ? 'Try 1 Writing prompt on paper OR online (helps prepare for Year 5 handwriting stamina too!).'
+      : 'Draft 1 Narrative or Persuasive essay using the 10-criterion self-check.';
+
+  weeklyPlan.push({
+    title: '1 Calm Writing Session',
+    detail: paperNote,
+    domain: 'writing',
+  });
+
+  weeklyPlan.push({
+    title: 'Read 1 Study Guide Before Quizzing',
+    detail: `Open a Year ${year} Study Guide on Quest Home to lock in the rule before trying questions.`,
+    domain: 'reading',
+  });
+
+  return { strengths, focusTopics, weeklyPlan };
+}

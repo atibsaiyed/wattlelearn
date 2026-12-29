@@ -14,6 +14,8 @@ import { Cloud, CloudOff, Info, LogOut, ShieldCheck, Trash2 } from 'lucide-react
 import { Linking } from 'react-native';
 import { useProgress } from '../store/storage';
 import { YEAR_LEVELS } from '../data/naplanMeta';
+import { ALL_QUESTIONS } from '../data';
+import { getYearTopicInsights } from '../store/progress';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../theme/tokens';
 import { ParentalGate } from '../components/ParentalGate';
 import { TactileButton } from '../components/TactileButton';
@@ -223,6 +225,31 @@ export const ParentsScreen: React.FC = () => {
                 />
               </View>
             </View>
+
+            {/* Parent Weekly Snapshot */}
+            {(() => {
+              const ins = getYearTopicInsights(state, state.year, ALL_QUESTIONS);
+              return (
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>Year {state.year} Parent Snapshot</Text>
+                  <Text style={[styles.body, { marginBottom: 8 }]}>
+                    <Text style={{ fontFamily: fonts.bodyExtra, color: colors.successDark }}>Strengths: </Text>
+                    {ins.strengths.length > 0
+                      ? ins.strengths.map((s) => s.topic).join(', ')
+                      : 'Complete a quest to discover top strengths!'}
+                  </Text>
+                  <Text style={[styles.body, { marginBottom: 8 }]}>
+                    <Text style={{ fontFamily: fonts.bodyExtra, color: colors.conventionsDark }}>Focus this week: </Text>
+                    {ins.focusTopics.length > 0
+                      ? ins.focusTopics.map((f) => f.topic).join(', ')
+                      : 'No tricky topics flagged yet — keep a calm 10-min daily habit!'}
+                  </Text>
+                  <Text style={[styles.body, { fontSize: 12.5, color: colors.inkMuted }]}>
+                    Tip: Short, calm 10-minute sessions build more confidence than cramming full tests.
+                  </Text>
+                </View>
+              );
+            })()}
 
             {/* Privacy & Store Compliance Promise */}
             <View style={styles.card}>

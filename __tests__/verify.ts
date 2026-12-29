@@ -4,7 +4,13 @@ import { WRITING_CRITERIA } from '../src/data/naplanMeta';
 import { WRITING_PROMPTS } from '../src/data/writingPrompts';
 import { BADGES } from '../src/data/badges';
 import { checkNumericAnswer, nextAdaptiveDifficulty } from '../src/utils/adaptive';
-import { applyCompletedSession, createInitialProgress, getDomainProficiency } from '../src/store/progress';
+import { getQuestionHint } from '../src/utils/hints';
+import {
+  applyCompletedSession,
+  createInitialProgress,
+  getDomainProficiency,
+  getYearTopicInsights,
+} from '../src/store/progress';
 
 // 1. Content integrity
 assert.ok(ALL_QUESTIONS.length >= 100, `Expected >=100 questions, got ${ALL_QUESTIONS.length}`);
@@ -88,4 +94,16 @@ assert.ok(['exceeding', 'strong', 'developing', 'support'].includes(proficiency)
 assert.equal(getDomainProficiency(nextState.domainStats[5].numeracy).level, 'exceeding');
 assert.ok(BADGES.length >= 12);
 
-console.log(`ALL CHECKS PASSED: ${ALL_QUESTIONS.length} questions, ${Object.keys(PASSAGE_MAP).length} passages, ${WRITING_PROMPTS.length} writing prompts, ${BADGES.length} badges, Narrative=/${narMax}, Persuasive=/${perMax}`);
+// 8. Verify every single question returns a non-empty calm tutor hint
+for (const q of ALL_QUESTIONS) {
+  const hint = getQuestionHint(q);
+  assert.ok(hint.length >= 20, `Hint too short for ${q.id}`);
+}
+
+// 9. Verify actionable Parent Focus Plan insights
+const ins = getYearTopicInsights(nextState, 5, ALL_QUESTIONS);
+assert.ok(ins.strengths.length >= 1, 'Expected at least 1 strength after 2 correct Y5 Qs');
+assert.ok(ins.focusTopics.length >= 1, 'Expected at least 1 focus topic after missed Y5 Q');
+assert.equal(ins.weeklyPlan.length, 3, 'Expected 3 calm weekly plan steps');
+
+console.log(`ALL CHECKS PASSED: ${ALL_QUESTIONS.length} questions, ${Object.keys(PASSAGE_MAP).length} passages, ${WRITING_PROMPTS.length} writing prompts, ${BADGES.length} badges, Narrative=/${narMax}, Persuasive=/${perMax}, hints+insights OK`);

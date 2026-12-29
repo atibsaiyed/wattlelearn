@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Lightbulb,
   Lock,
   Sparkles,
   X,
@@ -32,6 +33,7 @@ import {
   nextAdaptiveDifficulty,
   pickNextAdaptiveQuestion,
 } from '../utils/adaptive';
+import { getQuestionHint } from '../utils/hints';
 import { DOMAIN_INFO } from '../data/naplanMeta';
 import { useProgress } from '../store/storage';
 import { colors, fonts, MAX_CONTENT_WIDTH, radius, shadows, spacing } from '../theme/tokens';
@@ -88,6 +90,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
   const [numericText, setNumericText] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const questionStartRef = useRef<number>(Date.now());
 
   // Modals & Timer
@@ -221,6 +224,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
     setNumericText('');
     setSubmitted(false);
     setIsCorrect(false);
+    setShowHint(false);
     questionStartRef.current = Date.now();
   };
 
@@ -352,6 +356,34 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ config, onExit, onFinish
 
           {/* Question Prompt */}
           <Text style={styles.prompt}>{currentQ.prompt}</Text>
+
+          {/* Calm "Need a Hint?" Scaffolding (no penalty!) */}
+          {!submitted && (
+            <View style={styles.hintWrap}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  triggerTap(state.hapticsEnabled);
+                  setShowHint((v) => !v);
+                }}
+                style={({ pressed }) => [
+                  styles.hintBtn,
+                  showHint && styles.hintBtnOpen,
+                  pressed && { opacity: 0.82 },
+                ]}
+              >
+                <Lightbulb size={15} color={colors.goldText} strokeWidth={2.4} />
+                <Text style={styles.hintBtnText}>
+                  {showHint ? 'Hide hint' : 'Need a hint? (no penalty)'}
+                </Text>
+              </Pressable>
+              {showHint && (
+                <View style={styles.hintCard}>
+                  <Text style={styles.hintCardText}>{getQuestionHint(currentQ)}</Text>
+                </View>
+              )}
+            </View>
+          )}
 
           {/* Optional Data Table */}
           {currentQ.table && (
@@ -1153,5 +1185,43 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: colors.border,
+  },
+  hintWrap: {
+    marginBottom: spacing.md,
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  hintBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.goldLight,
+    borderWidth: 1.5,
+    borderColor: '#F0CF7B',
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  hintBtnOpen: {
+    backgroundColor: '#FCE9B8',
+  },
+  hintBtnText: {
+    fontFamily: fonts.bodyExtra,
+    fontSize: 12.5,
+    color: colors.goldText,
+  },
+  hintCard: {
+    width: '100%',
+    backgroundColor: '#FFFBEB',
+    borderLeftWidth: 4,
+    borderLeftColor: colors.gold,
+    borderRadius: radius.md,
+    padding: 12,
+  },
+  hintCardText: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 14,
+    color: colors.ink,
+    lineHeight: 20,
   },
 });
