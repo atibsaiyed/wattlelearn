@@ -3,27 +3,29 @@ rules_version = '2';
 // Assumed Data Model:
 // Collection learners (ID: {userId} == request.auth.uid)
 //   fields: ownerId (string, immutable, == userId), year (int: 3|5|7|9),
-//           studentName (string <= 40), xp (int >= 0), dailyGoal (int 1..100),
-//           todayKey (string YYYY-MM-DD), todayCount (int >= 0), streak (int >= 0),
-//           lastStreakDate (string <= 16), domainStats (map <= 4 keys),
+//           studentName (string <= 40), xp (int 0..10000000), dailyGoal (int 1..100),
+//           todayKey (string YYYY-MM-DD), todayCount (int 0..5000), streak (int 0..10000),
+//           lastStreakDate (string '' or YYYY-MM-DD), domainStats (map keys subset of '3','5','7','9'),
 //           mistakeIds (list <= 200), masteredIds (list <= 300),
 //           earnedBadgeIds (list <= 50), recentSessions (list <= 20),
-//           mockCompletedCount (int >= 0), perfectQuizCount (int >= 0),
+//           mockCompletedCount (int 0..10000), perfectQuizCount (int 0..10000),
 //           soundEnabled (bool), hapticsEnabled (bool),
-//           onboardingComplete (bool), updatedAt (string <= 40)
+//           onboardingComplete (bool), updatedAt (string ISO timestamp <= 40)
 //
-// Collection writingDrafts (ID: {docId})
+// Collection writingDrafts (ID: {userId}_{draftId})
 //   fields: ownerId (string, immutable, == request.auth.uid),
-//           draftId (string <= 120), promptId (string <= 64),
-//           year (int: 3|5|7|9), genre ('Narrative'|'Persuasive'),
-//           title (string <= 160), planText (string <= 6000),
-//           draftText (string <= 20000), wordCount (int >= 0),
-//           selfScores (map <= 15 keys), totalScore (int 0..48),
-//           maxPossible (int: 47|48), updatedAt (string <= 40)
+//           draftId (string, immutable, 1..120), promptId (string, immutable, 1..64),
+//           year (int: 3|5|7|9), genre ('Narrative'|'Persuasive', immutable),
+//           title (string 1..160), planText (string <= 6000),
+//           draftText (string <= 20000), wordCount (int 0..5000),
+//           selfScores (map <= 15 keys), totalScore (int 0..maxPossible),
+//           maxPossible (int: 47 Narrative | 48 Persuasive, immutable),
+//           updatedAt (string ISO timestamp <= 40)
 //
 // Access Matrix:
-//   learners/{userId}: get/list/create/update/delete strictly by owner (isOwner(userId))
-//   writingDrafts/{docId}: get/list/create/update/delete strictly by owner (ownerId == request.auth.uid)
+//   learners/{userId}: get/create/update/delete strictly by owner (isOwner(userId)); list denied (point lookups only).
+//   writingDrafts/{docId}: get/list/create/update/delete strictly by owner (ownerId == request.auth.uid);
+//     create also binds docId prefix to request.auth.uid + '_' to prevent cross-user ID squatting.
 //   All other paths: denied by default.
 
 service cloud.firestore {
@@ -45,7 +47,15 @@ service cloud.firestore {
     }
 
     function isValidDateKey(s) {
+      return s is string && s.size() == 10 && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidOptionalDateKey(s) {
       return s is string && s.size() <= 16 && (s == '' || s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    function isValidIsoTimestamp(s) {
+      return s is string && s.size() >= 19 && s.size() <= 40 && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}.*Z$');
     }
 
     function isValidLearner(data) {
@@ -57,7 +67,7 @@ service cloud.firestore {
           'mockCompletedCount', 'perfectQuizCount', 'soundEnabled',
           'hapticsEnabled', 'onboardingComplete', 'updatedAt'
         ])
-        && data.ownerId is string && data.ownerId.size() <= 128
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
         && isValidYear(data.year)
         && (!('studentName' in data) || (data.studentName is string && data.studentName.size() <= 40))
         && data.xp is int && data.xp >= 0 && data.xp <= 10000000
@@ -65,8 +75,8 @@ service cloud.firestore {
         && (!('todayKey' in data) || isValidDateKey(data.todayKey))
         && (!('todayCount' in data) || (data.todayCount is int && data.todayCount >= 0 && data.todayCount <= 5000))
         && data.streak is int && data.streak >= 0 && data.streak <= 10000
-        && (!('lastStreakDate' in data) || isValidDateKey(data.lastStreakDate))
-        && (!('domainStats' in data) || (data.domainStats is map && data.domainStats.keys().size() <= 4))
+        && (!('lastStreakDate' in data) || isValidOptionalDateKey(data.lastStreakDate))
+        && (!('domainStats' in data) || (data.domainStats is map && data.domainStats.keys().size() <= 4 && data.domainStats.keys().hasOnly(['3', '5', '7', '9'])))
         && (!('mistakeIds' in data) || (data.mistakeIds is list && data.mistakeIds.size() <= 200))
         && (!('masteredIds' in data) || (data.masteredIds is list && data.masteredIds.size() <= 300))
         && (!('earnedBadgeIds' in data) || (data.earnedBadgeIds is list && data.earnedBadgeIds.size() <= 50))
@@ -76,7 +86,7 @@ service cloud.firestore {
         && (!('soundEnabled' in data) || data.soundEnabled is bool)
         && (!('hapticsEnabled' in data) || data.hapticsEnabled is bool)
         && (!('onboardingComplete' in data) || data.onboardingComplete is bool)
-        && data.updatedAt is string && data.updatedAt.size() <= 40;
+        && isValidIsoTimestamp(data.updatedAt);
     }
 
     function isValidDraft(data) {
@@ -89,24 +99,23 @@ service cloud.firestore {
           'planText', 'draftText', 'wordCount', 'selfScores',
           'totalScore', 'maxPossible', 'updatedAt'
         ])
-        && data.ownerId is string && data.ownerId.size() <= 128
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
         && data.draftId is string && data.draftId.size() > 0 && data.draftId.size() <= 120
         && data.promptId is string && data.promptId.size() > 0 && data.promptId.size() <= 64
         && isValidYear(data.year)
-        && data.genre is string && (data.genre == 'Narrative' || data.genre == 'Persuasive')
+        && ((data.genre == 'Narrative' && data.maxPossible == 47) || (data.genre == 'Persuasive' && data.maxPossible == 48))
         && data.title is string && data.title.size() > 0 && data.title.size() <= 160
         && (!('planText' in data) || (data.planText is string && data.planText.size() <= 6000))
         && (!('draftText' in data) || (data.draftText is string && data.draftText.size() <= 20000))
         && data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 5000
         && (!('selfScores' in data) || (data.selfScores is map && data.selfScores.keys().size() <= 15))
-        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 48
-        && data.maxPossible is int && (data.maxPossible == 47 || data.maxPossible == 48)
-        && data.updatedAt is string && data.updatedAt.size() <= 40;
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= data.maxPossible
+        && isValidIsoTimestamp(data.updatedAt);
     }
 
     match /learners/{userId} {
       allow get, delete: if isOwner(userId);
-      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow list: if false;
       allow create: if isOwner(userId)
         && request.resource.data.ownerId == userId
         && isValidLearner(request.resource.data);
@@ -119,11 +128,13 @@ service cloud.firestore {
     match /writingDrafts/{docId} {
       allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
       allow create: if isAuthenticated()
+        && docId.size() <= 120
+        && docId.matches('^' + request.auth.uid + '_.*')
         && request.resource.data.ownerId == request.auth.uid
         && isValidDraft(request.resource.data);
       allow update: if isAuthenticated()
         && resource.data.ownerId == request.auth.uid
-        && areImmutableFieldsUnchanged(['ownerId', 'draftId'])
+        && areImmutableFieldsUnchanged(['ownerId', 'draftId', 'promptId', 'genre', 'maxPossible'])
         && request.resource.data.ownerId == request.auth.uid
         && isValidDraft(request.resource.data);
       allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;

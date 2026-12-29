@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WattleLearn — Printable School & Parent Flyer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #E8E1D3;
+      font-family: 'Nunito', system-ui, sans-serif;
+      color: #1C2426;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto;
+      background: #FAF7F2;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid #E8E1D3;
+      box-shadow: 0 12px 32px rgba(28,36,38,0.12);
+    }
+    .hero {
+      background: #0D7A6E;
+      color: #FFFFFF;
+      padding: 36px 40px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 6px solid #F0A500;
+    }
+    .pill {
+      display: inline-block;
+      background: #FFF5DA;
+      color: #8A5B00;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 42px;
+      line-height: 1.08;
+      margin: 0 0 8px;
+    }
+    .tagline {
+      font-size: 18px;
+      opacity: 0.94;
+      margin: 0;
+    }
+    .hero-badge {
+      flex-shrink: 0;
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: #FAF7F2;
+      border: 4px solid #F0A500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: #0D7A6E;
+      font-family: 'Fredoka', sans-serif;
+      text-align: center;
+      padding: 8px;
+    }
+    .hero-badge span { font-size: 32px; line-height: 1; }
+    .hero-badge small { font-size: 12px; font-weight: 700; color: #8A5B00; margin-top: 4px; }
+    .body { padding: 30px 40px; }
+    h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 22px;
+      color: #095950;
+      margin: 0 0 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1.5px solid #E8E1D3;
+      border-bottom: 4px solid #D5CBB7;
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .card h3 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 16.5px;
+      margin: 0 0 4px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #49565A;
+      line-height: 1.45;
+    }
+    .blue { color: #1E64D8; }
+    .coral { color: #D6455D; }
+    .teal { color: #0D7A6E; }
+    .amber { color: #C96A14; }
+    .why-box {
+      background: #E3F4F1;
+      border: 1.5px solid #B5DFD9;
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+    .why-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #1C2426;
+    }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: #FFFFFF;
+      border: 2px solid #0D7A6E;
+      border-radius: 20px;
+      padding: 20px 24px;
+    }
+    .cta-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 21px;
+      color: #0D7A6E;
+      margin: 0 0 4px;
+    }
+    .url {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      background: #FFF5DA;
+      color: #8A5B00;
+      padding: 6px 14px;
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+    .qr-box {
+      flex-shrink: 0;
+      width: 112px;
+      height: 112px;
+      border-radius: 14px;
+      border: 1.5px solid #E8E1D3;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #728084;
+      text-align: center;
+      padding: 6px;
+    }
+    .qr-box strong { color: #0D7A6E; font-size: 12px; }
+    .footer {
+      padding: 14px 40px 20px;
+      font-size: 11.5px;
+      color: #728084;
+      text-align: center;
+      border-top: 1px solid #E8E1D3;
+    }
+    .print-bar {
+      max-width: 794px;
+      margin: 0 auto 14px;
+      text-align: right;
+    }
+    .print-btn {
+      background: #0D7A6E;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .print-bar { display: none; }
+      .sheet { box-shadow: none; border-radius: 0; border: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <article class="sheet">
+    <header class="hero">
+      <div>
+        <div class="pill">100% Free &bull; Zero Ads &bull; Years 3, 5, 7 &amp; 9</div>
+        <h1>WattleLearn</h1>
+        <p class="tagline">Calm, fun NAPLAN-style practice built for Australian kids &amp; parents.</p>
+      </div>
+      <div class="hero-badge">
+        <span>&#x1F33B;</span>
+        <small>YEARS<br/>3 &middot; 5 &middot; 7 &middot; 9</small>
+      </div>
+    </header>
+
+    <section class="body">
+      <h2>All 4 Official NAPLAN Domains in One Place</h2>
+      <div class="grid">
+        <div class="card">
+          <h3 class="amber">Writing Studio (Paper + Digital)</h3>
+          <p>Narrative &amp; persuasive prompts with a calm 5 / 30 / 5 timer, notebook checklists (ready for Year 3 &amp; Year 5 paper!), and 10-criterion self-check.</p>
+        </div>
+        <div class="card">
+          <h3 class="blue">Reading Comprehension</h3>
+          <p>Original Australian stories, informative &amp; persuasive articles with Read-Aloud audio and expandable full-text reader.</p>
+        </div>
+        <div class="card">
+          <h3 class="coral">Conventions of Language</h3>
+          <p>Interactive tap-to-spot spelling errors, Australian spelling (<em>colour</em>, <em>practise</em>), grammar, and punctuation traps.</p>
+        </div>
+        <div class="card">
+          <h3 class="teal">Numeracy + Visual Diagrams</h3>
+          <p>Fraction bars, analogue clocks, triangles, number lines &amp; Year 7/9 Non-Calculator &rarr; Calculator practice.</p>
+        </div>
+      </div>
+
+      <div class="why-box">
+        <h2>Why Parents &amp; Teachers Love WattleLearn</h2>
+        <ul class="why-list">
+          <li><strong>Always Free, Zero Ads, Zero Paywalls:</strong> No credit cards, no pop-ups, no nagging upgrades.</li>
+          <li><strong>Teach First, Then Practise:</strong> 16 bite-sized Study Guides, step-by-step <em>“Need a hint?”</em> clues, and 160 original questions.</li>
+          <li><strong>Calm Confidence:</strong> No harsh score drops — students earn XP, streaks, and badges while building real skills in 10 minutes a day.</li>
+          <li><strong>Kid-Safe &amp; Accessible:</strong> Australian English Read-Aloud (<code>en-AU</code>), Parental Gate, guest offline mode, and optional parent Google sync.</li>
+        </ul>
+      </div>
+
+      <div class="cta-row">
+        <div>
+          <p class="cta-title">Try WattleLearn Free Today</p>
+          <p style="margin:0; font-size:14px; color:#49565A;">Works straight in your phone, tablet, or laptop browser &mdash; iOS &amp; Android apps coming soon!</p>
+          <div class="url">wattlelearn.cloud.run</div>
+        </div>
+        <div class="qr-box">
+          <strong>FREE WEB APP</strong>
+          <span style="margin-top:4px;">Visit:<br/>wattlelearn.cloud.run</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Privacy Policy: <strong>wattlelearn.cloud.run/privacy</strong> &middot; Contact: atibsaiyed2509@gmail.com<br/>
+      Independent practice app developed by Atib Saiyed. Not affiliated with, sponsored, or endorsed by ACARA or the official NAPLAN program. All content is 100% original.
+    </footer>
+  </article>
+</body>
+</html>
